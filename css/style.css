@@ -552,6 +552,16 @@
     }
 }
 
+/* SUBMENÚS: TIPOGRAFÍA Y TABULACIÓN */
+.sidebar #submenuRedVial .dropdown-item,
+.sidebar #submenuHidrografia .dropdown-item,
+.sidebar #submenuRelieve .dropdown-item,
+.sidebar #submenuEstaciones .dropdown-item {
+    font-size: .80rem;
+    padding-top: .2rem;
+    padding-bottom: .2rem;
+}
+
 /* ==========================================
    FIN STYLE.CSS
 ========================================== */
