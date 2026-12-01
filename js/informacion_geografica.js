@@ -1,11 +1,17 @@
 // Adaptador raster PMTiles para Leaflet. Requiere HTTP Range.
 function crearCapaPMTiles(ruta, opciones) {
+    if (typeof pmtiles === "undefined") throw new Error("Biblioteca PMTiles no disponible");
     var archivo = new pmtiles.PMTiles(new URL(ruta, document.baseURI).href);
+    var cabecera = archivo.getHeader();
+    opciones = Object.assign({noWrap:true, tileSize:256}, opciones);
     var Capa = L.GridLayer.extend({
         createTile: function(coords, done) {
             var tile = document.createElement("img");
             tile.alt = "";
-            archivo.getZxy(coords.z, coords.x, coords.y).then(function(r) {
+            cabecera.then(function(h) {
+                if (coords.z < h.minZoom || coords.z > h.maxZoom) return undefined;
+                return archivo.getZxy(coords.z, coords.x, coords.y);
+            }).then(function(r) {
                 if (!r) { tile.style.visibility = "hidden"; done(null, tile); return; }
                 var url = URL.createObjectURL(new Blob([r.data], {type:"image/png"}));
                 tile.onload = function(){ URL.revokeObjectURL(url); done(null,tile); };
@@ -15,7 +21,13 @@ function crearCapaPMTiles(ruta, opciones) {
             return tile;
         }
     });
-    return new Capa(opciones);
+    var capa = new Capa(opciones);
+    cabecera.then(function(h) {
+        capa.options.minNativeZoom = h.minZoom;
+        capa.options.maxNativeZoom = h.maxZoom;
+        if (capa._map) capa.redraw();
+    }).catch(function(error) { console.error("Cabecera PMTiles:", ruta, error); });
+    return capa;
 }
 
 /* =====================================================
@@ -510,34 +522,262 @@ function simboloPopupGeo(color, tipo) {
 
 var consultaGeoId = 0;
 async function mostrarPopupMapa(e) {
+
     var id = ++consultaGeoId;
+
     var colonia = buscarColonia(e.latlng);
     var ejido = buscarEjido(e.latlng);
     var vegetacion = buscarVegetacion(e.latlng);
-    var bloques = [];
     var localidad = buscarLocalidad(e.latlng);
     var vias = buscarRedVial(e.latlng);
-    if (colonia) bloques.push(formatoPopupGeo('Colonias y fraccionamientos', escaparGeoHTML(formatoNombrePropio(colonia))));
-    if (ejido) bloques.push(formatoPopupGeo('Ejidos y comunidades', simboloPopupGeo('#a1887f') + escaparGeoHTML(formatoNombrePropio(ejido.nombre)) + '<br>Tipo: ' + escaparGeoHTML(formatoNombrePropio(ejido.tipo))));
-    if (localidad) bloques.push(formatoPopupGeo('Localidad', simboloPopupGeo('#2563eb', 'punto') + escaparGeoHTML(formatoNombrePropio(localidad))));
-    if (vias.length) bloques.push(formatoPopupGeo('Red vial', vias.map(function(v) {
-        return escaparGeoHTML(formatoNombrePropio(v.nombre)) + '<br>' + simboloPopupGeo(v.color, 'linea') + escaparGeoHTML(formatoNombrePropio(v.tipo));
-    }).join('<br>')));
-    if (vegetacion) bloques.push(formatoPopupGeo('Uso de suelo y vegetación', simboloPopupGeo(coloresVegetacion[vegetacion] || '#cccccc') + escaparGeoHTML(formatoNombrePropio(vegetacion))));
+
+    var bloques = [];
+
+    // ==========================================
+    // COLONIAS Y FRACCIONAMIENTOS
+    // ==========================================
+
+    if (colonia) {
+
+        bloques.push(formatoPopupGeo(
+            "Colonias y fraccionamientos",
+            escaparGeoHTML(formatoNombrePropio(colonia))
+        ));
+
+    }
+
+    // ==========================================
+    // EJIDOS Y COMUNIDADES
+    // ==========================================
+
+    if (ejido) {
+
+        bloques.push(formatoPopupGeo(
+            "Ejidos y comunidades",
+            simboloPopupGeo("#a1887f") +
+            escaparGeoHTML(formatoNombrePropio(ejido.nombre)) +
+            "<br>Tipo: " +
+            escaparGeoHTML(formatoNombrePropio(ejido.tipo))
+        ));
+
+    }
+
+    // ==========================================
+    // LOCALIDADES
+    // ==========================================
+
+    if (localidad) {
+
+        bloques.push(formatoPopupGeo(
+            "Localidad",
+            simboloPopupGeo("#2563eb", "punto") +
+            escaparGeoHTML(formatoNombrePropio(localidad))
+        ));
+
+    }
+
+    // ==========================================
+    // RED VIAL
+    // ==========================================
+
+    if (vias.length) {
+
+        bloques.push(formatoPopupGeo(
+            "Red vial",
+
+            vias.map(function(v) {
+
+                return escaparGeoHTML(
+                    formatoNombrePropio(v.nombre)
+                ) +
+
+                "<br>" +
+
+                simboloPopupGeo(v.color, "linea") +
+
+                escaparGeoHTML(
+                    formatoNombrePropio(v.tipo)
+                );
+
+            }).join("<br>")
+
+        ));
+
+    }
+
+    // ==========================================
+    // USO DE SUELO Y VEGETACIÓN
+    // ==========================================
+
+    if (vegetacion) {
+
+        bloques.push(formatoPopupGeo(
+            "Uso de suelo y vegetación",
+
+            simboloPopupGeo(
+                coloresVegetacion[vegetacion] || "#cccccc"
+            ) +
+
+            escaparGeoHTML(
+                formatoNombrePropio(vegetacion)
+            )
+
+        ));
+
+    }
+
+    // ==========================================
+    // FENÓMENOS GEOLÓGICOS
+    // FALLAS Y FRACTURAS
+    // ==========================================
+
+    if (typeof consultarHidrografia === "function") {
+    consultarHidrografia(e.latlng).forEach(function(h) {
+        var p = h.propiedades;
+        var contenido = simboloPopupGeo(h.color, "linea") + escaparGeoHTML(p.nom_obj || h.titulo);
+        var campos = {nom_geo:"Nombre",nom_cono:"Nombre conocido",term_gen:"Tipo",tipo:"Tipo de instalación",condicion:"Condición",rela_suelo:"Relación con el suelo"};
+        Object.entries(campos).forEach(function(c) {
+            var v = p[c[0]];
+            if(v && v !== "N/D" && v !== "N/A") contenido += "<br>" + c[1] + ": " + escaparGeoHTML(v);
+        });
+        bloques.push(formatoPopupGeo(h.titulo, contenido));
+    });
+}
+
+if (typeof consultarGeologicos === "function") {
+
+        consultarGeologicos(e.latlng).forEach(function(g) {
+
+            var contenido = simboloPopupGeo(
+                g.color,
+                "linea"
+            );
+
+            contenido += escaparGeoHTML(
+                formatoNombrePropio(g.entidad || g.titulo)
+            );
+
+            if (g.tipo && g.tipo !== "N/A") {
+
+                contenido += "<br>Tipo: " +
+
+                    escaparGeoHTML(
+                        formatoNombrePropio(g.tipo)
+                    );
+
+            }
+
+            if (
+                g.representacion &&
+                g.representacion !== "N/A"
+            ) {
+
+                contenido += "<br>Representación: " +
+
+                    escaparGeoHTML(
+                        formatoNombrePropio(g.representacion)
+                    );
+
+            }
+
+            bloques.push(formatoPopupGeo(
+                g.titulo,
+                contenido
+            ));
+
+        });
+
+    }
+
+    // Mostrar resultados vectoriales sin esperar los TIFF.
+    var popupConsulta = null;
+    if (bloques.length) {
+        popupConsulta = L.popup({maxWidth:350}).setLatLng(e.latlng)
+            .setContent(bloques.join('<div style="height:6px;"></div>')).openOn(map);
+    }
+
+    // ==========================================
+    // RIESGOS QUÍMICO-TECNOLÓGICOS
+    // ==========================================
+
     if (typeof consultarRiesgosQuimicos === "function") {
-        (await consultarRiesgosQuimicos(e.latlng)).forEach(function(riesgo) {
-            bloques.push(formatoPopupGeo(riesgo.titulo,
-                simboloPopupGeo(riesgo.color) + escaparGeoHTML(riesgo.nombre)));
+
+        var riesgos = [];
+        try { riesgos = await consultarRiesgosQuimicos(e.latlng); }
+        catch (error) { console.error("Consulta de incendios:", error); }
+
+        if (id !== consultaGeoId) return;
+
+        riesgos.forEach(function(riesgo) {
+
+            bloques.push(formatoPopupGeo(
+                riesgo.titulo,
+
+                simboloPopupGeo(riesgo.color) +
+
+                escaparGeoHTML(riesgo.nombre)
+            ));
+
+        });
+
+    }
+
+    // ==========================================
+    // TOPOGRAFÍA
+    // ELEVACIÓN Y PENDIENTE
+    // ==========================================
+
+    if (typeof consultarRiesgoInundacion === "function") {
+        var inundaciones = [];
+        try { inundaciones = await consultarRiesgoInundacion(e.latlng); }
+        catch (error) { console.error("Consulta inundación:", error); }
+        if (id !== consultaGeoId) return;
+        inundaciones.forEach(function(r) {
+            bloques.push(formatoPopupGeo(r.titulo,
+                simboloPopupGeo(r.color) + escaparGeoHTML(r.nombre)));
         });
     }
-    var topografia = await consultarTopografia(e.latlng);
+
+    var topografia = [];
+    try { topografia = await consultarTopografia(e.latlng); }
+    catch (error) { console.error("Consulta topográfica:", error); }
+
     if (id !== consultaGeoId) return;
+
     topografia.forEach(function(t) {
-        bloques.push(formatoPopupGeo(t.titulo, simboloPopupGeo(t.color) + escaparGeoHTML(t.texto)));
+
+        bloques.push(formatoPopupGeo(
+            t.titulo,
+
+            simboloPopupGeo(t.color) +
+
+            escaparGeoHTML(t.texto)
+        ));
+
     });
+
+    // ==========================================
+    // MOSTRAR POPUP GENERAL
+    // ==========================================
+
     if (!bloques.length) return;
-    L.popup({maxWidth:350}).setLatLng(e.latlng)
-        .setContent(bloques.join('<div style="height:6px;"></div>')).openOn(map);
+    if (popupConsulta) {
+        if (map.hasLayer(popupConsulta)) popupConsulta.setContent(bloques.join('<div style="height:6px;"></div>'));
+        return;
+    }
+
+    L.popup({
+        maxWidth: 350
+    })
+
+    .setLatLng(e.latlng)
+
+    .setContent(
+        bloques.join('<div style="height:6px;"></div>')
+    )
+
+    .openOn(map);
+
 }
 
 // Consulta de puntos y líneas en píxeles de pantalla.
@@ -558,6 +798,7 @@ function buscarLocalidad(ll) {
 
 function buscarRedVial(ll) {
     var punto = map.latLngToLayerPoint(ll), resultados = [];
+    if (typeof redVial === "undefined" || !redVial.categorias) return resultados;
     Object.values(redVial.categorias).forEach(function(c) {
         if (!c.activo || !c.capa || !map.hasLayer(c.capa)) return;
         var mejor = null, distancia = 8;

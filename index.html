@@ -108,7 +108,33 @@
 </div>
 
 <label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" id="vegetacionCheck" onchange="mostrarVegetacion(this.checked)"><span>Uso de suelo y vegetación</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_hidrografia" disabled><span>Hidrografía (ríos, arroyos y cuerpos de agua)</span></label>
+<div class="dropdown-divider"></div>
+<div class="dropdown-header">Hidrografía</div>
+<label class="dropdown-item" for="hidro_corrientes">
+    <input type="checkbox" id="hidro_corrientes" onchange="mostrarHidrografia('corrientes', this.checked)">
+    <span>Corrientes de agua</span>
+</label>
+<label class="dropdown-item" for="hidro_cuerpos">
+    <input type="checkbox" id="hidro_cuerpos" onchange="mostrarHidrografia('cuerpos', this.checked)">
+    <span>Cuerpos de agua</span>
+</label>
+<label class="dropdown-item" for="hidro_canales">
+    <input type="checkbox" id="hidro_canales" onchange="mostrarHidrografia('canales', this.checked)">
+    <span>Canales</span>
+</label>
+<label class="dropdown-item" for="hidro_acueductos">
+    <input type="checkbox" id="hidro_acueductos" onchange="mostrarHidrografia('acueductos', this.checked)">
+    <span>Acueductos</span>
+</label>
+<label class="dropdown-item" for="hidro_presas">
+    <input type="checkbox" id="hidro_presas" onchange="mostrarHidrografia('presas', this.checked)">
+    <span>Presas</span>
+</label>
+<label class="dropdown-item" for="hidro_plantas">
+    <input type="checkbox" id="hidro_plantas" onchange="mostrarHidrografia('plantas', this.checked)">
+    <span>Plantas de agua</span>
+</label>
+
 <div class="dropdown-item d-flex align-items-center gap-2">
     <a href="#submenuRelieve" class="text-reset text-decoration-none flex-grow-1" data-bs-toggle="collapse" aria-expanded="false" aria-controls="submenuRelieve">Relieve y pendientes <i class="fas fa-chevron-down"></i></a>
 </div>
@@ -130,7 +156,35 @@
 <a href="#" class="nav-link dropdown-toggle d-flex align-items-center atlas-group" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="fas fa-mountain me-2"></i><span>Geológicos</span></a>
 <div class="dropdown-menu bg-transparent border-0 atlas-layers">
 <label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_sismicidad" disabled><span>Sismicidad</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_fallas" disabled><span>Fallas y fracturas</span></label>
+<!-- FALLAS GEOLÓGICAS -->
+<label class="dropdown-item d-flex align-items-center gap-2">
+
+    <input type="checkbox"
+           id="fallasCheck"
+           onchange="mostrarFallas(this.checked)">
+
+    <span class="linea"
+          style="border-top:3px solid #d32f2f;">
+    </span>
+
+    <span>Fallas</span>
+
+</label>
+
+<!-- FRACTURAS GEOLÓGICAS -->
+<label class="dropdown-item d-flex align-items-center gap-2">
+
+    <input type="checkbox"
+           id="fracturasCheck"
+           onchange="mostrarFracturas(this.checked)">
+
+    <span class="linea"
+          style="border-top:2px dashed #8e24aa;">
+    </span>
+
+    <span>Fracturas</span>
+
+</label>
 <label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_hundimientos" disabled><span>Hundimientos y agrietamientos</span></label>
 <label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_laderas" disabled><span>Inestabilidad de laderas</span></label>
 </div>
@@ -215,7 +269,7 @@
 <div class="nav-item dropdown">
 <a href="#" class="nav-link dropdown-toggle d-flex align-items-center atlas-group" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="fas fa-triangle-exclamation me-2"></i><span>Mapas de riesgo</span></a>
 <div class="dropdown-menu bg-transparent border-0 atlas-layers">
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_riesgoInundacion" disabled><span>Riesgo por inundación</span></label>
+<label class="dropdown-item d-flex align-items-center gap-2" ><input type="checkbox" id="riesgoInundacionCheck" onchange="mostrarRiesgoInundacion(this.checked)"><span>Riesgo por inundación</span></label>
 <label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_riesgoHundimiento" disabled><span>Riesgo por hundimientos</span></label>
 <label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" id="areasPrioritariasCheck" onchange="mostrarAreasPrioritarias(this.checked)"><span>Riesgo por incendios de pastizales</span></label>
 <label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" id="incendiosForestalesCheck" onchange="mostrarIncendiosForestales(this.checked)"><span>Riesgo por incendios forestales</span></label>
@@ -319,9 +373,12 @@
 <script src="js/servicios.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
 <script src="https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js"></script>
-<script src="js/informacion_geografica.js?v=21"></script>
-<script src="js/quimico_tecnologicos.js?v=21"></script>
-<script src="js/fuentes.js?v=1"></script>
+<script src="js/informacion_geografica.js?v=25"></script>
+<script src="js/quimico_tecnologicos.js?v=22"></script>
+<script src="js/hidrometeorologicos.js?v=1"></script>
+<script src="js/geologicos.js?v=3"></script>
+<script src="js/hidrografia.js?v=2"></script>
+<script src="js/fuentes.js?v=2"></script>
 
 <!-- ==========================================
      FUNCIONES BÁSICAS DE LA INTERFAZ

@@ -3,8 +3,9 @@
 
    1. Riesgo de incendios de pastizales
    2. Riesgo de incendios forestales
+   3. Riesgo por inundación
 
-   Leaflet XYZ + GeoRaster para consultas
+   Leaflet GeoRaster: visualización y consultas TIFF
    Sin leyendas ni popups independientes
 ===================================================== */
 
@@ -32,11 +33,13 @@ var capasQuimicoTecnologicas = {
     pastizales: {
 
         archivo: "data/prioridad_incendios.tif",
-        tiles: "data/pmtiles/incendios_pastizales.pmtiles",
+        tiles: "data/prioridad_incendios.pmtiles",
         nombre: "Riesgo de incendios de pastizales",
         checkbox: "areasPrioritariasCheck",
         pane: "paneIncendios",
         zIndex: 415,
+        minNativeZoom: 8,
+        maxNativeZoom: 14,
         activo: false,
         cargando: false,
         capa: null,
@@ -58,11 +61,13 @@ var capasQuimicoTecnologicas = {
     forestal: {
 
         archivo: "data/areas_prioritarias_forestal_mdgo.tif",
-        tiles: "data/pmtiles/incendios_forestales.pmtiles",
+        tiles: "data/areas_prioritarias_forestal_mdgo.pmtiles",
         nombre: "Riesgo de incendios forestales",
         checkbox: "incendiosForestalesCheck",
         pane: "paneIncendiosForestales",
         zIndex: 410,
+        minNativeZoom: 8,
+        maxNativeZoom: 14,
         activo: false,
         cargando: false,
         capa: null,
@@ -79,6 +84,27 @@ var capasQuimicoTecnologicas = {
             5: prioridades[4],
             6: prioridades[5]
         }
+    },
+
+    inundacion: {
+        archivo: "data/riesgo_inundacion.tif",
+        tiles: "data/pmtiles/riesgo_inundacion.pmtiles",
+        nombre: "Riesgo por inundación",
+        checkbox: "riesgoInundacionCheck",
+        pane: "paneRiesgoInundacion",
+        zIndex: 420,
+        minNativeZoom: 8,
+        maxNativeZoom: 14,
+        activo: false,
+        capa: null,
+        georaster: null,
+        prioridades: {
+            1: {nombre: "Muy bajo", color: "#1a9641"},
+            2: {nombre: "Bajo", color: "#a6d96a"},
+            3: {nombre: "Medio", color: "#ffff00"},
+            4: {nombre: "Alto", color: "#f46d43"},
+            5: {nombre: "Muy alto", color: "#d7191c"}
+        }
     }
 };
 
@@ -87,6 +113,7 @@ var capasQuimicoTecnologicas = {
 // ==========================================
 
 function configurarPanelesQuimicos() {
+    if (typeof proj4 === "function" && !proj4.defs("EPSG:32613")) proj4.defs("EPSG:32613", "+proj=utm +zone=13 +datum=WGS84 +units=m +no_defs");
 
     for (var tipo in capasQuimicoTecnologicas) {
 
@@ -135,7 +162,7 @@ function colorPixelQuimico(valores, config) {
 // MOSTRAR U OCULTAR CAPAS RASTER
 // ==========================================
 
-function mostrarCapaQuimica(tipo, activo) {
+async function mostrarCapaQuimica(tipo, activo) {
     var c = capasQuimicoTecnologicas[tipo];
     if (!c) return;
     c.activo = Boolean(activo);
@@ -144,12 +171,29 @@ function mostrarCapaQuimica(tipo, activo) {
         return;
     }
     configurarPanelesQuimicos();
-    if (!c.capa) c.capa = crearCapaPMTiles(c.tiles, {
-        pane: c.pane, opacity: 0.85, minZoom: 0,
-        minNativeZoom: 8, maxNativeZoom: 14, maxZoom: 22,
-        tileSize: 256, keepBuffer: 2, tms: false
-    });
-    if (!map.hasLayer(c.capa)) c.capa.addTo(map);
+    try {
+        if (!c.capa) {
+            var g = await cargarTiffQuimico(c);
+            if (!c.activo) return;
+            if (!c.capa) c.capa = new GeoRasterLayer({
+                georaster: g, pane: c.pane, opacity: 0.85,
+                resolution: 256, resampleMethod: "nearest",
+                pixelValuesToColorFn: function(valores) {
+                    return colorPixelQuimico(valores, c);
+                }
+            });
+        }
+        if (c.activo && !map.hasLayer(c.capa)) c.capa.addTo(map);
+    } catch (error) {
+        console.error("CMMR:", c.archivo, error);
+        c.activo = false;
+        var check = document.getElementById(c.checkbox);
+        if (check) check.checked = false;
+    }
+}
+
+function mostrarRiesgoInundacion(activo) {
+    return mostrarCapaQuimica("inundacion", activo);
 }
 
 async function cargarTiffQuimico(c) {

@@ -4,6 +4,10 @@
 
 const fuentesCMMR = {
 
+    // ==========================================
+    // INFORMACIÓN GEOGRÁFICA BÁSICA
+    // ==========================================
+
     municipioCheck: "INEGI",
 
     coloniasCheck: "Municipio de Durango",
@@ -11,6 +15,8 @@ const fuentesCMMR = {
     localidadesCheck: "INEGI",
 
     ejidosCheck: "RAN",
+
+    // RED VIAL
 
     redVialTodasCheck: "INEGI",
 
@@ -21,16 +27,36 @@ const fuentesCMMR = {
     vial_BRECHA: "INEGI",
     vial_VEREDA: "INEGI",
 
+    // USO DE SUELO Y VEGETACIÓN
+
     vegetacionCheck: "INEGI",
+
+    // TOPOGRAFÍA
 
     elevacionCheck: "INEGI",
 
     pendienteCheck: "INEGI",
 
+    // ==========================================
+    // FENÓMENOS GEOLÓGICOS
+    // ==========================================
+
+    fallasCheck: "INEGI",
+
+    fracturasCheck: "INEGI",
+
+    // ==========================================
+    // FENÓMENOS QUÍMICO-TECNOLÓGICOS
+    // ==========================================
+
     areasPrioritariasCheck:
         "Municipio de Durango – Dirección Municipal de Protección Civil – CMMR",
 
     incendiosForestalesCheck: "CONAFOR",
+
+    // ==========================================
+    // SERVICIOS DE EMERGENCIA
+    // ==========================================
 
     atlas_8_0:
         "Municipio de Durango – Dirección Municipal de Protección Civil – CMMR",
@@ -49,6 +75,7 @@ const fuentesCMMR = {
 
     heatmap:
         "Municipio de Durango – Dirección Municipal de Protección Civil – CMMR"
+
 };
 
 let atribucionFuentesCMMR = "";
@@ -58,6 +85,11 @@ let atribucionFuentesCMMR = "";
 // ==========================================
 
 function actualizarFuentesCMMR() {
+
+    if (
+        typeof map === "undefined" ||
+        !map.attributionControl
+    ) return;
 
     const fuentesActivas = new Set();
 
@@ -75,7 +107,24 @@ function actualizarFuentesCMMR() {
         }
     );
 
-    // Eliminar atribución anterior
+    // GENERAR NUEVA ATRIBUCIÓN
+
+    const nuevaAtribucion = fuentesActivas.size
+
+        ? "<b>Fuentes:</b> " +
+          Array.from(fuentesActivas).join(" | ")
+
+        : "";
+
+    // EVITAR ACTUALIZACIONES INNECESARIAS
+
+    if (nuevaAtribucion === atribucionFuentesCMMR) {
+
+        return;
+
+    }
+
+    // ELIMINAR ATRIBUCIÓN ANTERIOR
 
     if (atribucionFuentesCMMR) {
 
@@ -85,14 +134,9 @@ function actualizarFuentesCMMR() {
 
     }
 
-    // Incorporar fuentes activas
+    // INCORPORAR FUENTES ACTIVAS
 
-    atribucionFuentesCMMR = fuentesActivas.size
-
-        ? "<b>Fuentes:</b> " +
-          Array.from(fuentesActivas).join(" | ")
-
-        : "";
+    atribucionFuentesCMMR = nuevaAtribucion;
 
     if (atribucionFuentesCMMR) {
 
@@ -114,11 +158,15 @@ function iniciarFuentesCMMR() {
 
     if (!map.attributionControl) {
 
-        L.control.attribution({
+        map.attributionControl = L.control.attribution({
+
             position: "bottomright"
+
         }).addTo(map);
 
     }
+
+    // CAMBIOS EN CASILLAS
 
     document.addEventListener("change", function(e) {
 
@@ -130,6 +178,8 @@ function iniciarFuentesCMMR() {
 
     });
 
+    // ACTIVACIÓN Y DESACTIVACIÓN DE CAPAS
+
     map.on("layeradd layerremove", function() {
 
         setTimeout(actualizarFuentesCMMR, 100);
@@ -138,7 +188,13 @@ function iniciarFuentesCMMR() {
 
     actualizarFuentesCMMR();
 
+    console.log("CMMR: Fuentes cartográficas inicializadas");
+
 }
+
+// ==========================================
+// EJECUTAR
+// ==========================================
 
 if (document.readyState === "loading") {
 
