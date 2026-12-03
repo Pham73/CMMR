@@ -246,6 +246,22 @@
 
 </div>
 
+<!-- ============ MONITOREO METEOROLÓGICO ============ -->
+<div class="atlas-section">Monitoreo meteorológico</div>
+<div class="nav-item dropdown">
+<a href="#" class="nav-link dropdown-toggle d-flex align-items-center atlas-group" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="fas fa-cloud-sun me-2"></i><span>Estaciones meteorológicas</span></a>
+<div class="dropdown-menu bg-transparent border-0 atlas-layers">
+<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" id="meteorologiaCheck" onchange="mostrarMeteorologia(this.checked)"><span>Estaciones meteorológicas</span></label>
+<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" class="meteo-variable" value="temp" onchange="mostrarVariableMeteo(this)"><span>Temperatura ambiental</span></label>
+<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" class="meteo-variable" value="hum" onchange="mostrarVariableMeteo(this)"><span>Humedad relativa</span></label>
+<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" class="meteo-variable" value="winddir" onchange="mostrarVariableMeteo(this)"><span>Viento: velocidad y dirección (animado)</span></label>
+<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" class="meteo-variable" value="gust" onchange="mostrarVariableMeteo(this)"><span>Rachas de viento</span></label>
+<label class="dropdown-item d-flex align-items-center gap-2"></label>
+<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" class="meteo-variable" value="rain_day" onchange="mostrarVariableMeteo(this)"><span>Precipitación diaria</span></label>
+<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" class="meteo-variable" value="bar" onchange="mostrarVariableMeteo(this)"><span>Presión atmosférica</span></label>
+</div>
+</div>
+
 <!-- ============ RIESGO ============ -->
 <div class="atlas-section">Riesgo</div>
 
@@ -493,6 +509,17 @@
 
 <!-- LEAFLET + PLUGINS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Ajuste global de popups: evita que Leaflet desplace el mapa al abrir consultas -->
+<script>
+(function () {
+    if (!window.L || !L.Popup) return;
+    L.Popup.prototype.options.autoPan = false;
+    L.Popup.prototype.options.keepInView = false;
+    L.Popup.prototype.options.autoPanPadding = [12, 12];
+    L.Popup.prototype.options.maxWidth = 300;
+    L.Popup.prototype.options.maxHeight = 220;
+})();
+</script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <!-- PENDIENTE: fijar versión de georaster (ej. https://unpkg.com/georaster@X.Y.Z) -->
@@ -508,6 +535,8 @@
 <script src="js/informacion_geografica.js?v=25"></script>
 <script src="js/quimico_tecnologicos.js?v=22"></script>
 <script src="js/hidrometeorologicos.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet-velocity@2.1.4/dist/leaflet-velocity.min.js"></script>
+<script src="js/meteorologia.js?v=22"></script>
 <script src="js/geologicos.js?v=3"></script>
 <script src="js/hidrografia.js?v=2"></script>
 <script src="js/fuentes.js?v=2"></script>
