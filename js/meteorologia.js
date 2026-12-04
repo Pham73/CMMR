@@ -93,7 +93,29 @@ function kriging(p,key){
  return (lat,lon)=>{const q=xy(lat,lon);let v=coeff[n];for(let i=0;i<n;i++)v+=coeff[i]*gamma(dist(q,sites[i].xy));return v;};
 }
 function hora(ts){return new Intl.DateTimeFormat('es-MX',{timeZone:'America/Monterrey',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(ts*1000));}
-function horaLeyenda(p){const t=p.map(s=>num(s.ts)).filter(Number.isFinite);if(!t.length)return '';const a=Math.min(...t),b=Math.max(...t);return `<div style="margin-top:4px">Hora: ${hora(a)}${hora(a)===hora(b)?'':' – '+hora(b)} h</div>`;}
+function horaLeyenda(p) {
+    if (!p || !p.length) return '';
+
+    const fechas = [...new Set(p.map(s => s.fecha).filter(Boolean))].sort();
+    const horas = p.map(s => s.hora).filter(Boolean).sort();
+
+    if (!horas.length) return '';
+
+    const fechaTexto = fechas.length === 1
+        ? fechas[0]
+        : `${fechas[0]} – ${fechas[fechas.length - 1]}`;
+
+    const horaTexto = horas[0] === horas[horas.length - 1]
+        ? horas[0]
+        : `${horas[0]} – ${horas[horas.length - 1]}`;
+
+    return `
+        <div style="margin-top:4px">
+            Fecha: ${fechaTexto}<br>
+            Hora: ${horaTexto} h
+        </div>
+    `;
+}
 function datosHover(s){return Object.entries(cfg).map(([k,c])=>`${c[0]}: <b>${fmt(s[k],c[1])}</b>`).join('<br>')+`<br><small>Hora: ${Number.isFinite(num(s.ts))?hora(num(s.ts))+' h':'Sin datos'}<br>${fresh(s)?'Medición reciente':'Sin actualización reciente'}</small>`;}
 // leaflet-velocity usa componentes hacia este/norte en m/s.
 function renderWind(d){
@@ -108,7 +130,7 @@ function renderWind(d){
  const header={parameterCategory:2,lo1:west,la1:north,lo2:east,la2:south,nx,ny,dx,dy,scanMode:0,refTime:new Date(Math.max(...p.map(s=>num(s.ts)))*1000).toISOString(),forecastTime:0,parameterUnit:'m.s-1'};
  const max=Math.max(1,...p.map(s=>num(s.wind)/3.6));
  const windLayer=L.velocityLayer({paneName:'meteoWindPane',displayValues:false,data:[{header:{...header,parameterNumber:2},data:U},{header:{...header,parameterNumber:3},data:V}],minVelocity:0,maxVelocity:max,velocityScale:0.006,particleAge:110,lineWidth:3.5,particleMultiplier:0.003,frameRate:25,opacity:1,colorScale:cfg.wind[3]});windLayer.addTo(map);
- d.innerHTML='<b>Viento: velocidad y dirección</b><div style="margin:3px 0 6px">La orientación de las partículas indica la dirección; el color representa la velocidad.</div><div style="height:12px;background:linear-gradient(to right,'+cfg.wind[3].join(',')+')"></div><div style="display:flex;justify-content:space-between"><span>0 km/h</span><span>'+ (max*3.6).toFixed(2)+' km/h</span></div>'+horaLeyenda(p);
+ d.innerHTML='<b>Viento: velocidad y dirección</b><div style="height:12px;background:linear-gradient(to right,'+cfg.wind[3].join(',')+')"></div><div style="display:flex;justify-content:space-between"><span>0 km/h</span><span>'+(max*3.6).toFixed(2)+' km/h</span></div>'+horaLeyenda(p);
  }catch(e){console.error('Viento CMMR',e);d.innerHTML+='Campo de viento no disponible.';}
 }
 function render(){init();points.clearLayers();surface.clearLayers();legend.remove();if(enabled||variable){points.addTo(map);for(const s of stations){const marker=L.circleMarker([s.lat,s.lon],{pane:'meteoStationsPane',radius:8,color:'#fff',weight:2,fillColor:fresh(s)?'#0284c7':'#777',fillOpacity:1}).bindTooltip(datosHover(s),{pane:'meteoStationsTooltipPane',direction:'top',offset:[0,-8],opacity:1}).bindPopup(popup(s),{pane:'meteoStationsPopupPane',autoPan:false,keepInView:false,closeOnClick:true,maxWidth:300,maxHeight:240,offset:[0,-10]}).addTo(points);if(variable){const label=!fresh(s)?'Sin datos recientes':(variable==='winddir'?`${fmt(s.wind,'km/h')} · ${fmt(s.winddir,'°')}`:fmt(s[variable],cfg[variable][1]));const icon=L.divIcon({className:'meteo-value-label',html:`<span style="display:inline-block;background:white;color:#172554;border:1px solid #64748b;border-radius:4px;padding:2px 5px;font-size:12px;font-weight:700;white-space:nowrap;transform:translateX(-50%);box-shadow:0 1px 3px #0003">${esc(label)}</span>`,iconSize:[0,0],iconAnchor:[0,-12]});L.marker([s.lat,s.lon],{pane:'meteoStationsPane',icon,interactive:false,keyboard:false,zIndexOffset:1000}).addTo(points);}}}else points.remove();if(!variable)return;const c=cfg[variable],p=stations.filter(s=>fresh(s)&&Number.isFinite(num(s[variable])));legend.addTo(map);const d=legend.getContainer();d.innerHTML=`<b>${c[0]} (${c[1]})</b><br>`;if(variable==='winddir'){renderWind(d);return;}
