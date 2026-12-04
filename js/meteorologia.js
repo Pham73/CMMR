@@ -1,6 +1,59 @@
 (() => {
 'use strict';
-const API='/api/meteorologia';
+// ==================================================
+// CONEXION DIRECTA A SUPABASE (REST / PostgREST)
+// estaciones_actuales: vista con la medicion mas reciente por estacion
+// meteorologia: tabla historica
+// ==================================================
+const SUPABASE_URL='https://quqpxsxwieqievqkccpn.supabase.co';
+const SUPABASE_KEY='sb_publishable_ClvmTbRa6ursKGP0tnYgpw_9V9fe-nB';
+const API=`${SUPABASE_URL}/rest/v1`;
+const TABLA_ACTUALES='estaciones_actuales';
+const TABLA_HISTORICO='meteorologia';
+
+function supabaseHeaders(){
+ return {
+  'apikey':SUPABASE_KEY,
+  'Accept':'application/json'
+ };
+}
+async function consultarSupabase(tabla,parametros={},signal){
+ const qs=new URLSearchParams(parametros);
+ const url=`${API}/${encodeURIComponent(tabla)}?${qs.toString()}`;
+ const r=await fetch(url,{method:'GET',headers:supabaseHeaders(),cache:'no-store',signal});
+ if(!r.ok){
+  const detalle=await r.text().catch(()=> '');
+  throw Error(`Supabase ${r.status} ${r.statusText}: ${detalle.slice(0,700)}`);
+ }
+ return r.json();
+}
+function aTimestamp(v){
+ if(v===null||v===undefined||v==='')return NaN;
+ if(typeof v==='number')return v>1e12?v/1000:v;
+ const n=Number(v);
+ if(Number.isFinite(n))return n>1e12?n/1000:n;
+ const ms=Date.parse(v);
+ return Number.isFinite(ms)?ms/1000:NaN;
+}
+function normalizarEstacion(s){
+ const ts=aTimestamp(s.timestamp??s.ts??s.fecha_hora);
+ return {
+  ...s,
+  id:s.station_id??s.id,
+  name:s.station_name??s.estacion??s.name??`Estacion ${s.station_id??''}`,
+  lat:num(s.latitude??s.latitud??s.lat),
+  lon:num(s.longitude??s.longitud??s.lon),
+  ts,
+  active:Number.isFinite(ts),
+  temp:num(s.temp??s.temperatura_c),
+  hum:num(s.hum??s.humedad_pct),
+  wind:num(s.wind_speed??s.wind??s.viento_kmh),
+  winddir:num(s.wind_direction??s.winddir??s.direccion_viento),
+  gust:num(s.wind_gust??s.gust??s.racha_viento_kmh),
+  rain_day:num(s.rain_day??s.lluvia_diaria_mm),
+  bar:num(s.barometer??s.bar??s.presion_hpa)
+ };
+}
 const cfg={temp:['Temperatura','°C',[-5,0,10,20,30,40],['#313695','#4575b4','#74add1','#fee090','#fdae61','#d73027']],hum:['Humedad','%',[0,20,40,60,80,100],['#a6611a','#dfc27d','#f5f5dc','#80cdc1','#35978f','#01665e']],wind:['Viento','km/h',[0,20,40,60,80,100],['#2196f3','#4caf50','#ffeb3b','#ff9800','#f44336','#9c27b0']],gust:['Rachas','km/h',[0,20,40,60,80,100],['#2196f3','#4caf50','#ffeb3b','#ff9800','#f44336','#9c27b0']],winddir:['Dirección','°'],rain_day:['Precipitación diaria','mm',[0,1,5,10,25,50],['#ffffff','#c6dbef','#9ecae1','#4292c6','#08519c','#08306b']],bar:['Presión','hPa',[980,990,1000,1010,1020,1030],['#542788','#998ec3','#d8daeb','#d9f0d3','#7fbf7b','#1b7837']]};
 let points, surface, legend, timer, request, stations=[], variable=null, enabled=false, failed=false;
 const num=v=>v===null||v===undefined||v===''?NaN:Number(v);
@@ -60,7 +113,50 @@ function renderWind(d){
 }
 function render(){init();points.clearLayers();surface.clearLayers();legend.remove();if(enabled||variable){points.addTo(map);for(const s of stations){const marker=L.circleMarker([s.lat,s.lon],{pane:'meteoStationsPane',radius:8,color:'#fff',weight:2,fillColor:fresh(s)?'#0284c7':'#777',fillOpacity:1}).bindTooltip(datosHover(s),{pane:'meteoStationsTooltipPane',direction:'top',offset:[0,-8],opacity:1}).bindPopup(popup(s),{pane:'meteoStationsPopupPane',autoPan:false,keepInView:false,closeOnClick:true,maxWidth:300,maxHeight:240,offset:[0,-10]}).addTo(points);if(variable){const label=!fresh(s)?'Sin datos recientes':(variable==='winddir'?`${fmt(s.wind,'km/h')} · ${fmt(s.winddir,'°')}`:fmt(s[variable],cfg[variable][1]));const icon=L.divIcon({className:'meteo-value-label',html:`<span style="display:inline-block;background:white;color:#172554;border:1px solid #64748b;border-radius:4px;padding:2px 5px;font-size:12px;font-weight:700;white-space:nowrap;transform:translateX(-50%);box-shadow:0 1px 3px #0003">${esc(label)}</span>`,iconSize:[0,0],iconAnchor:[0,-12]});L.marker([s.lat,s.lon],{pane:'meteoStationsPane',icon,interactive:false,keyboard:false,zIndexOffset:1000}).addTo(points);}}}else points.remove();if(!variable)return;const c=cfg[variable],p=stations.filter(s=>fresh(s)&&Number.isFinite(num(s[variable])));legend.addTo(map);const d=legend.getContainer();d.innerHTML=`<b>${c[0]} (${c[1]})</b><br>`;if(variable==='winddir'){renderWind(d);return;}
 const h=hull(p);if(p.length<3||h.length<3){d.innerHTML+='Datos recientes insuficientes para Kriging.';return;}const xs=h.map(a=>a[0]),ys=h.map(a=>a[1]),padY=BUFFER/111195,padX=padY/Math.cos(Math.max(...ys.map(Math.abs))*Math.PI/180),w=Math.min(...xs)-padX,e=Math.max(...xs)+padX,s=Math.min(...ys)-padY,n=Math.max(...ys)+padY;let predict;try{predict=kriging(p,variable);}catch(err){d.innerHTML+='Kriging no disponible: geometría singular.';console.error(err);return;}const vals=p.map(s=>num(s[variable])), min=Math.min(...vals),max=Math.max(...vals),mid=(min+max)/2,span=Math.max(max-min,.02),lo=mid-span/2,hi=mid+span/2;const canvas=document.createElement('canvas');canvas.width=canvas.height=RES;const ctx=canvas.getContext('2d');const img=ctx.createImageData(RES,RES);const sw=map.options.crs.project(L.latLng(s,w)),ne=map.options.crs.project(L.latLng(n,e));for(let j=0;j<RES;j++)for(let i=0;i<RES;i++){const ll=map.options.crs.unproject(L.point(sw.x+(i+.5)/RES*(ne.x-sw.x),ne.y-(j+.5)/RES*(ne.y-sw.y)));const inner=inside(ll.lng,ll.lat,h);const distance=inner?0:distanceHull(ll.lng,ll.lat,h);if(distance>=BUFFER)continue;const t=distance/BUFFER;const alpha=1-t*t*(3-2*t);let v=predict(ll.lat,ll.lng);if(variable==='hum')v=Math.max(0,Math.min(100,v));if(['wind','gust','rain_day'].includes(variable))v=Math.max(0,v);const rgb=color(v,c,lo,hi),k=(j*RES+i)*4;img.data.set([...rgb,Math.round(255*alpha)],k);}ctx.putImageData(img,0,0);L.imageOverlay(canvas.toDataURL(),[[s,w],[n,e]],{opacity:.7,interactive:false}).addTo(surface);d.innerHTML+=`<div style="height:12px;background:linear-gradient(to right,${c[3].join(',')})"></div><div style="display:flex;justify-content:space-between"><span>${lo.toFixed(2)}</span><span>${hi.toFixed(2)}</span></div>`+horaLeyenda(p);}
-async function refresh(){if(request||(!enabled&&!variable))return;const ac=new AbortController();request=ac;const timeout=setTimeout(()=>ac.abort(),20000);try{const r=await fetch(API,{cache:'no-store',signal:ac.signal});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!j.ok||!Array.isArray(j.stations))throw Error('JSON inválido');stations=j.stations.map(s=>({...s,lat:num(s.lat),lon:num(s.lon)})).filter(s=>Math.abs(s.lat)<=90&&Math.abs(s.lon)<=180);failed=false;}catch(e){failed=true;console.error('Meteorología CMMR:',e);}finally{clearTimeout(timeout);request=null;render();}}
+async function refresh(){
+ if(request||(!enabled&&!variable))return;
+ const ac=new AbortController();request=ac;
+ const timeout=setTimeout(()=>ac.abort(),20000);
+ try{
+  // La vista entrega una fila (la mas reciente) por station_id.
+  const filas=await consultarSupabase(TABLA_ACTUALES,{
+   'select':'*',
+   'order':'station_id.asc'
+  },ac.signal);
+  if(!Array.isArray(filas))throw Error('La respuesta de estaciones_actuales no es un arreglo.');
+  stations=filas.map(normalizarEstacion)
+   .filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon)&&Math.abs(s.lat)<=90&&Math.abs(s.lon)<=180);
+  failed=false;
+ }catch(e){
+  failed=true;
+  console.error('Conexion Supabase CMMR:',e);
+ }finally{
+  clearTimeout(timeout);request=null;render();
+ }
+}
+
+// Consulta historica opcional:
+// window.consultarHistoricoMeteorologia(stationId, '2026-12-01T00:00:00Z', '2026-12-04T23:59:59Z')
+// Devuelve los registros de meteorologia ordenados cronologicamente.
+window.consultarHistoricoMeteorologia=async function(stationId,desde,hasta,limite=5000){
+ const filtros={
+  'select':'*',
+  'station_id':`eq.${stationId}`,
+  'order':'timestamp.asc',
+  'limit':String(Math.max(1,Math.min(Number(limite)||5000,10000)) )
+ };
+ if(desde)filtros['timestamp']=`gte.${desde}`;
+ if(hasta)filtros['timestamp']=filtros['timestamp']?`${filtros['timestamp']}`:undefined;
+ // PostgREST admite un solo filtro por columna; para rango se usa and().
+ if(desde&&hasta){
+  delete filtros['timestamp'];
+  filtros['and']=`(timestamp.gte.${desde},timestamp.lte.${hasta})`;
+ }else if(hasta){
+  filtros['timestamp']=`lte.${hasta}`;
+ }
+ const datos=await consultarSupabase(TABLA_HISTORICO,filtros);
+ return datos.map(normalizarEstacion);
+};
 function update(){render();clearInterval(timer);if(enabled||variable){refresh();timer=setInterval(refresh,60000);}}
 window.mostrarMeteorologia=v=>{enabled=v;update();};window.mostrarVariableMeteo=el=>{document.querySelectorAll('.meteo-variable').forEach(x=>{if(x!==el)x.checked=false;});variable=el.checked?el.value:null;update();};
 })();
