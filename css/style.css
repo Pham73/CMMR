@@ -567,6 +567,68 @@
   color: #ffffff;
 }
 
+/* TODAS LAS LETRAS EN COLOR BLANCO */
+* {
+    color: #ffffff !important;
+}
+
+/* Texto general */
+body,
+p,
+span,
+div,
+label,
+small,
+strong,
+b,
+i,
+li,
+a {
+    color: #ffffff !important;
+}
+
+/* Encabezados */
+h1, h2, h3, h4, h5, h6 {
+    color: #ffffff !important;
+}
+
+/* Tablas */
+table,
+thead,
+tbody,
+tr,
+th,
+td {
+    color: #ffffff !important;
+}
+
+/* Formularios */
+input,
+select,
+textarea,
+option,
+.form-control,
+.form-select {
+    color: #ffffff !important;
+}
+
+/* Botones */
+button,
+.btn {
+    color: #ffffff !important;
+}
+
+/* Texto de gráficas */
+.chartjs-render-monitor {
+    color: #ffffff !important;
+}
+
+/* Placeholder */
+::placeholder {
+    color: #ffffff !important;
+    opacity: 0.75;
+}
+
 /* ==========================================
    FIN STYLE.CSS
 ========================================== */
