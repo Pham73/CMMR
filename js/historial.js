@@ -103,72 +103,184 @@ function agrupar(rows,paso){
  }));
 }
 
+
+
 // ---------- Graficas ----------
-Chart.defaults.color='#cbd5e1';
-Chart.defaults.borderColor='#334155';
-Chart.defaults.font.family="'Open Sans',system-ui,sans-serif";
-const charts={};
-const serie=(rows,k)=>rows.filter(r=>ok(r.ts)&&ok(r[k])).map(r=>({x:r.ts*1000,y:r[k]}));
-const fmtTooltip15=ms=>{
- const quince=15*60*1000;
- const d=new Date(Math.round(ms/quince)*quince);
- return new Intl.DateTimeFormat('es-MX',{
-  timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric',
-  hour:'2-digit',minute:'2-digit',hourCycle:'h23'
- }).format(d);
+Chart.defaults.color = '#cbd5e1';
+Chart.defaults.borderColor = '#334155';
+Chart.defaults.font.family = "'Open Sans',system-ui,sans-serif";
+
+const charts = {};
+
+const serie = (rows, k) =>
+  rows
+    .filter(r => ok(r.ts) && ok(r[k]))
+    .map(r => ({ x: r.ts * 1000, y: r[k] }));
+
+const fmtTooltip15 = ms => {
+  const quince = 15 * 60 * 1000;
+  const d = new Date(Math.round(ms / quince) * quince);
+
+  return new Intl.DateTimeFormat('es-MX', {
+    timeZone: TZ,
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).format(d);
 };
-function linea(id,datasets,unidad,opts={}){
- const el=$(id);
- if(!el)return;
- if(charts[id])charts[id].destroy();
- const xMax=Date.now()+30*60*1000; // 30 min despues de la hora actual
- const minMs=datasets.reduce((m,d)=>{
-  for(const p of d.data)if(Number.isFinite(p.x)&&p.x<m)m=p.x;
-  return m;
- },Infinity);
- const diasRango=Number.isFinite(minMs)?(xMax-minMs)/(24*3600*1000):0;
- const esMasDe3Dias=diasRango>3;
- const cfgTiempo=esMasDe3Dias
-  ?{
-     unit:'day',
-     stepSize:1,
-     tooltipFormat:'dd/MM/yyyy HH:mm',
-     displayFormats:{day:'dd/MM'}
-    }
-  :{
-     unit:'minute',
-     stepSize:15,
-     tooltipFormat:'dd/MM/yyyy HH:mm',
-     displayFormats:{minute:'HH:mm'}
-    };
- charts[id]=new Chart(el,{
-  type:'line',
-  data:{datasets:datasets.map(d=>({pointRadius:0,borderWidth:1.6,tension:.15,spanGaps:false,...d}))},
-  options:{
-   responsive:true,maintainAspectRatio:false,parsing:false,normalized:true,animation:false,
-   interaction:{mode:'nearest',axis:'x',intersect:false},
-   plugins:{
-    legend:{display:datasets.length>1,labels:{usePointStyle:true,boxWidth:8}},
-    decimation:{enabled:true,algorithm:'lttb',samples:600},
-    tooltip:{
-     callbacks:{
-      title:items=>items.length?fmtTooltip15(items[0].parsed.x):'',
-      label:c=>`${c.dataset.label||''}: ${c.parsed.y.toFixed(2)} ${unidad}`
-     }
-    }
-   },
-   scales:{
-    x:{
-     type:'time',
-     max:xMax,
-     time:cfgTiempo,
-     ticks:{maxRotation:0,autoSkipPadding:24}
+
+function linea(id, datasets, unidad, opts = {}) {
+  const el = $(id);
+  if (!el) return;
+
+  if (charts[id]) charts[id].destroy();
+
+  const ahora = Date.now();
+  const xMax = ahora + 30 * 60 * 1000;
+
+  // Obtener todos los tiempos válidos
+  const tiempos = datasets
+    .flatMap(d => d.data || [])
+    .map(p => Number(p.x))
+    .filter(Number.isFinite);
+
+  const minMs = tiempos.length
+    ? Math.min(...tiempos)
+    : ahora;
+
+  const maxMs = tiempos.length
+    ? Math.max(...tiempos)
+    : ahora;
+
+  // Duración real de los registros
+  const horasRango = (maxMs - minMs) / (60 * 60 * 1000);
+
+  // Hasta 24 horas: eje horario
+  // Más de 24 horas: eje diario
+  const esMasDe24Horas = horasRango > 24;
+
+  const cfgTiempo = esMasDe24Horas
+    ? {
+        unit: 'day',
+        stepSize: 1,
+        tooltipFormat: 'dd/MM/yyyy HH:mm',
+        displayFormats: {
+          day: 'dd/MM'
+        }
+      }
+    : {
+        unit: 'hour',
+        stepSize: 1,
+        tooltipFormat: 'dd/MM/yyyy HH:mm',
+        displayFormats: {
+          hour: 'HH:mm'
+        }
+      };
+
+  charts[id] = new Chart(el, {
+    type: 'line',
+
+    data: {
+      datasets: datasets.map(d => ({
+        pointRadius: 0,
+        borderWidth: 1.6,
+        tension: 0.15,
+        spanGaps: false,
+        ...d
+      }))
     },
-    y:{title:{display:true,text:unidad},...(opts.y||{})}
-   }
-  }
- });
+
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      parsing: false,
+      normalized: true,
+      animation: false,
+
+      interaction: {
+        mode: 'nearest',
+        axis: 'x',
+        intersect: false
+      },
+
+      plugins: {
+        legend: {
+          display: datasets.length > 1,
+          labels: {
+            usePointStyle: true,
+            boxWidth: 8
+          }
+        },
+
+        decimation: {
+          enabled: true,
+          algorithm: 'lttb',
+          samples: 600
+        },
+
+        tooltip: {
+          callbacks: {
+            title: items =>
+              items.length
+                ? fmtTooltip15(items[0].parsed.x)
+                : '',
+
+            label: c =>
+              `${c.dataset.label || ''}: ${c.parsed.y.toFixed(2)} ${unidad}`
+          }
+        }
+      },
+
+      scales: {
+        x: {
+          type: 'time',
+          min: minMs,
+          max: xMax,
+
+          time: cfgTiempo,
+
+          ticks: {
+            source: 'auto',
+            stepSize: 1,
+            maxRotation: 0,
+            autoSkip: esMasDe24Horas,
+            autoSkipPadding: 24,
+
+            callback: function(value) {
+              if (esMasDe24Horas) {
+                return new Date(value).toLocaleDateString('es-MX', {
+                  timeZone: TZ,
+                  day: '2-digit',
+                  month: '2-digit'
+                });
+              }
+
+              return new Date(value).toLocaleTimeString('es-MX', {
+                timeZone: TZ,
+                hour: '2-digit',
+                minute: '2-digit',
+                hourCycle: 'h23'
+              });
+            }
+          }
+        },
+
+        y: {
+          title: {
+            display: true,
+            text: unidad
+          },
+          ...(opts.y || {})
+        }
+      }
+    }
+  });
 }
+
+
 
 const DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 function rosa(rows){
