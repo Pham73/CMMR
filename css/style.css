@@ -562,6 +562,11 @@
     padding-bottom: .2rem;
 }
 
+#tabla tbody tr,
+#tabla tbody td {
+  color: #ffffff;
+}
+
 /* ==========================================
    FIN STYLE.CSS
 ========================================== */

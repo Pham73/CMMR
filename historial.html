@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMMR - Historial meteorológico</title>
+    <meta name="description" content="Historial de la base de datos meteorológica - CMMR">
+
+    <link href="img/favicon.ico" rel="icon">
+
+    <!-- FUENTES E ICONOS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" rel="stylesheet">
+
+    <!-- BOOTSTRAP + ESTILOS CMMR -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+
+<style>
+/* Mismo sistema tipográfico del sidebar que index.html */
+.sidebar { overflow-y: auto; }
+.sidebar .atlas-section {
+    font-family: 'Roboto', sans-serif; font-size: .70rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .08em; line-height: 1;
+    color: #fff; opacity: .6; padding: 1rem 1rem .35rem;
+}
+.sidebar .navbar-nav .nav-link {
+    font-family: 'Open Sans', sans-serif; font-size: .95rem; font-weight: 600;
+    line-height: 1.3; white-space: normal;
+}
+.sidebar .navbar-nav .nav-link i { width: 1.25rem; text-align: center; font-size: .95rem; }
+
+/* Gráficas */
+.chart-box { position: relative; height: 290px; }
+.form-label-sm { font-size: .75rem; opacity: .7; margin-bottom: .2rem; }
+</style>
+</head>
+
+<body>
+<div class="container-fluid position-relative d-flex p-0">
+
+    <!-- SPINNER -->
+    <div id="spinner" class="show bg-dark position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+        <div class="spinner-border text-primary" style="width:3rem;height:3rem;" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MENÚ LATERAL
+    ========================================== -->
+    <div class="sidebar pe-4 pb-3">
+        <nav class="navbar bg-secondary navbar-dark">
+
+            <a href="index.html" class="navbar-brand mx-4 mb-3">
+                <img src="img/CMMR_logo.png" alt="CMMR" class="logo">
+            </a>
+
+            <div class="navbar-nav w-100">
+
+                <div class="atlas-section">Visor</div>
+                <div class="nav-item">
+                    <a href="index.html" class="nav-link"><i class="fas fa-map me-2"></i>Visor cartográfico</a>
+                </div>
+                <div class="atlas-section">Monitoreo meteorológico</div>
+                <div class="nav-item">
+                    <a href="historial.html" class="nav-link active"><i class="fas fa-chart-line me-2"></i>Registro Historico</a>
+                </div>
+
+            </div>
+        </nav>
+    </div>
+
+    <!-- ==========================================
+         CONTENIDO PRINCIPAL
+    ========================================== -->
+    <div class="content">
+
+        <nav class="navbar navbar-expand bg-secondary navbar-dark sticky-top px-4 py-0">
+            <a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
+                <h2 class="text-primary mb-0"><i class="fas fa-fire"></i></h2>
+            </a>
+            <a href="#" class="sidebar-toggler flex-shrink-0"><i class="fa fa-bars"></i></a>
+
+            <div class="navbar-nav align-items-center ms-auto">
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="fas fa-envelope me-2"></i><span class="d-none d-lg-inline-flex">Contacto</span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                        <a href="contacto.html" class="dropdown-item">Contacto</a>
+                        <a href="acerca.html" class="dropdown-item">Acerca de</a>
+                        <a href="ayuda.html" class="dropdown-item">Ayuda</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid pt-4 px-4 pb-4">
+
+            <h5 class="mb-3"><i class="fas fa-chart-line me-2"></i>Historial meteorológico de las estaciones del municipio de Durango</h5>
+
+            <!-- CONTROLES -->
+            <div class="bg-secondary rounded p-4 mb-4">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-md-4 col-lg-3">
+                        <div class="form-label-sm">Estación</div>
+                        <select id="estacion" class="form-select bg-dark border-0"><option>Cargando…</option></select>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <div class="form-label-sm">Periodo</div>
+                        <select id="rango" class="form-select bg-dark border-0">
+                            <option value="24" selected>Últimas 24 h</option>
+                            <option value="72">Últimos 3 días</option>
+                            <option value="168">Últimos 7 días</option>
+                            <option value="720">Últimos 30 días</option>
+                            <option value="custom">Personalizado…</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2 custom" hidden>
+                        <div class="form-label-sm">Desde</div>
+                        <input type="datetime-local" id="desde" class="form-control bg-dark border-0">
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2 custom" hidden>
+                        <div class="form-label-sm">Hasta</div>
+                        <input type="datetime-local" id="hasta" class="form-control bg-dark border-0">
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <div class="form-label-sm">Promedio</div>
+                        <select id="agrupar" class="form-select bg-dark border-0">
+                            <option value="auto" selected>Automático</option>
+                            <option value="0">Datos crudos</option>
+                            <option value="600000">10 minutos</option>
+                            <option value="3600000">1 hora</option>
+                            <option value="86400000">1 día</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-lg d-flex gap-2">
+                        <button id="csv" type="button" class="btn btn-outline-light" disabled><i class="fas fa-download me-1"></i>CSV</button>
+                    </div>
+                </div>
+                <div id="estado" class="mt-3 small text-white-50"></div>
+            </div>
+
+            <!-- INDICADORES -->
+            <div class="row g-3 mb-4" id="kpis"></div>
+
+            <!-- GRÁFICAS -->
+            <div class="row g-4">
+                <div class="col-12 col-xl-6"><div class="bg-secondary rounded p-4 h-100"><h6 class="mb-3">Temperatura (°C)</h6><div class="chart-box"><canvas id="chTemp"></canvas></div></div></div>
+                <div class="col-12 col-xl-6"><div class="bg-secondary rounded p-4 h-100"><h6 class="mb-3">Humedad relativa (%)</h6><div class="chart-box"><canvas id="chHum"></canvas></div></div></div>
+                <div class="col-12 col-xl-6"><div class="bg-secondary rounded p-4 h-100"><h6 class="mb-3">Viento y rachas (km/h)</h6><div class="chart-box"><canvas id="chViento"></canvas></div></div></div>
+                <div class="col-12 col-xl-6"><div class="bg-secondary rounded p-4 h-100"><h6 class="mb-3">Rosa de vientos <small class="opacity-75">(% por dirección de procedencia)</small></h6><div class="chart-box"><canvas id="chRosa"></canvas></div></div></div>
+                <div class="col-12 col-xl-6"><div class="bg-secondary rounded p-4 h-100"><h6 class="mb-3">Precipitación diaria acumulada (mm)</h6><div class="chart-box"><canvas id="chLluvia"></canvas></div></div></div>
+                <div class="col-12 col-xl-6"><div class="bg-secondary rounded p-4 h-100"><h6 class="mb-3">Presión atmosférica (hPa)</h6><div class="chart-box"><canvas id="chPres"></canvas></div></div></div>
+            </div>
+
+            <!-- BASE DE DATOS HISTÓRICA -->
+            <div class="bg-secondary rounded p-4 mt-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h6 class="mb-0">Registros históricos <small class="opacity-75"></small> <span id="tablaInfo" class="small opacity-75"></span></h6>
+                    <div class="d-flex align-items-center gap-2">
+                        <button id="pagPrev" type="button" class="btn btn-sm btn-outline-light" disabled><i class="fas fa-chevron-left"></i></button>
+                        <span id="pagTxt" class="small opacity-75">—</span>
+                        <button id="pagNext" type="button" class="btn btn-sm btn-outline-light" disabled><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table text-start align-middle table-hover mb-0" id="tabla">
+                        <thead>
+							<tr class="text-white">
+								<th>No.</th>
+								<th>Estación</th>
+								<th>Fecha/hora</th>
+								<th>Temp (°C)</th>
+								<th>Hum (%)</th>
+								<th>Viento (km/h)</th>
+								<th>Dir (°)</th>
+								<th>Racha (km/h)</th>
+								<th>Lluvia día (mm)</th>
+								<th>Presión (hPa)</th>
+							</tr>
+						</thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- DEPENDENCIAS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<script src="js/historial.js?v=3"></script>
+
+<!-- FUNCIONES BÁSICAS DE LA INTERFAZ (igual que index.html) -->
+<script>
+window.addEventListener('load', function () {
+    document.getElementById('spinner').classList.remove('show');
+});
+document.querySelector('.sidebar-toggler').addEventListener('click', function (e) {
+    e.preventDefault();
+    document.querySelector('.sidebar').classList.toggle('open');
+    document.querySelector('.content').classList.toggle('open');
+});
+</script>
+</body>
+</html>
