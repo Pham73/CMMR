@@ -567,68 +567,34 @@
   color: #ffffff;
 }
 
-/* TODAS LAS LETRAS EN COLOR BLANCO */
-* {
+/* ==========================================
+   TEXTO BLANCO DEL DASHBOARD
+   EXCLUIR #map Y TODO SU CONTENIDO LEAFLET
+========================================== */
+
+body { color: inherit; }
+
+/* Todos los elementos fuera del mapa */
+body *:not(#map):not(#map *) {
     color: #ffffff !important;
 }
 
-/* Texto general */
-body,
-p,
-span,
-div,
-label,
-small,
-strong,
-b,
-i,
-li,
-a {
-    color: #ffffff !important;
-}
+/* Evitar que el mapa herede el blanco del dashboard */
+#map { color: initial !important; }
 
-/* Encabezados */
-h1, h2, h3, h4, h5, h6 {
+/* Colores propios del popup CMMR */
+#map .popup-cmmr .popup-encabezado,
+#map .popup-cmmr .leaflet-popup-close-button {
     color: #ffffff !important;
 }
-
-/* Tablas */
-table,
-thead,
-tbody,
-tr,
-th,
-td {
-    color: #ffffff !important;
-}
-
-/* Formularios */
-input,
-select,
-textarea,
-option,
-.form-control,
-.form-select {
-    color: #ffffff !important;
-}
-
-/* Botones */
-button,
-.btn {
-    color: #ffffff !important;
-}
-
-/* Texto de gráficas */
-.chartjs-render-monitor {
-    color: #ffffff !important;
-}
+#map .popup-cmmr .popup-etiqueta { color: #174a78 !important; }
+#map .popup-cmmr .popup-valor { color: #333333 !important; }
 
 /* Placeholder */
-::placeholder {
+body input:not(#map input)::placeholder,
+body textarea:not(#map textarea)::placeholder {
     color: #ffffff !important;
-    opacity: 0.75;
+    opacity: .75;
 }
 
-/* ==========================================
-   FIN STYLE.CSS
-========================================== */
+/* FIN STYLE.CSS */

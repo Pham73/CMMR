@@ -1,0 +1,645 @@
+
+/********** Template CSS **********/
+
+:root {
+    --primary: #EB1616;
+    --secondary: #191C24;
+    --light: #6C7293;
+    --dark: #000000;
+}
+
+/* ==========================================
+   BOTÓN VOLVER ARRIBA
+========================================== */
+
+.back-to-top {
+    position: fixed;
+    display: none;
+    right: 45px;
+    bottom: 45px;
+    z-index: 99;
+}
+
+/* ==========================================
+   SPINNER
+========================================== */
+
+#spinner {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity .5s ease-out,
+        visibility 0s linear .5s;
+    z-index: 99999;
+}
+
+#spinner.show {
+    transition:
+        opacity .5s ease-out,
+        visibility 0s linear 0s;
+    visibility: visible;
+    opacity: 1;
+}
+
+/* ==========================================
+   BOTONES
+========================================== */
+
+.btn {
+    transition: .5s;
+}
+
+.btn-square {
+    width: 38px;
+    height: 38px;
+}
+
+.btn-sm-square {
+    width: 32px;
+    height: 32px;
+}
+
+.btn-lg-square {
+    width: 48px;
+    height: 48px;
+}
+
+.btn-square,
+.btn-sm-square,
+.btn-lg-square {
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: normal;
+    border-radius: 50px;
+}
+
+/* ==========================================
+   DISEÑO GENERAL
+========================================== */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 250px;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--secondary);
+    transition: 0.5s;
+    z-index: 999;
+}
+
+.content {
+    margin-left: 250px;
+    min-height: 100vh;
+    background: var(--dark);
+    transition: 0.5s;
+}
+
+/* ==========================================
+   PANTALLAS GRANDES
+========================================== */
+
+@media (min-width: 992px) {
+
+    .sidebar {
+        margin-left: 0;
+    }
+
+    .sidebar.open {
+        margin-left: -250px;
+    }
+
+    .content {
+        width: calc(100% - 250px);
+    }
+
+    .content.open {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
+/* ==========================================
+   PANTALLAS PEQUEÑAS
+========================================== */
+
+@media (max-width: 991.98px) {
+
+    .sidebar {
+        margin-left: -250px;
+    }
+
+    .sidebar.open {
+        margin-left: 0;
+    }
+
+    .content {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
+/* ==========================================
+   MENÚ LATERAL
+========================================== */
+
+.sidebar .navbar .navbar-nav .nav-link {
+    padding: 7px 20px;
+    color: var(--light);
+    font-weight: 500;
+    border-left: 3px solid var(--secondary);
+    border-radius: 0 30px 30px 0;
+    outline: none;
+}
+
+.sidebar .navbar .navbar-nav .nav-link:hover,
+.sidebar .navbar .navbar-nav .nav-link.active {
+    color: var(--primary);
+    background: var(--dark);
+    border-color: var(--primary);
+}
+
+.sidebar .navbar .navbar-nav .nav-link i {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--dark);
+    border-radius: 40px;
+}
+
+.sidebar .navbar .navbar-nav .nav-link:hover i,
+.sidebar .navbar .navbar-nav .nav-link.active i {
+    background: var(--secondary);
+}
+
+/* ==========================================
+   FLECHAS DE MENÚ
+========================================== */
+
+.sidebar .navbar .dropdown-toggle::after {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    border: none;
+    content: "\f107";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    transition: .5s;
+}
+
+.sidebar .navbar .dropdown-toggle[aria-expanded=true]::after {
+    transform: rotate(-180deg);
+}
+
+/* ==========================================
+   ELEMENTOS DEL MENÚ
+========================================== */
+
+.sidebar .navbar .dropdown-item {
+    padding-left: 25px;
+    border-radius: 0 30px 30px 0;
+    color: var(--light);
+}
+
+.sidebar .navbar .dropdown-item:hover,
+.sidebar .navbar .dropdown-item.active {
+    background: var(--dark);
+}
+
+/* ==========================================
+   CASILLAS DE ESTACIONES Y HEATMAP
+========================================== */
+
+.sidebar .dropdown-item:has(input[type="checkbox"]) {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sidebar .dropdown-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    cursor: pointer;
+    accent-color: var(--primary);
+    margin-right: 5px;
+}
+
+.sidebar .dropdown-divider {
+    border-top: 1px solid var(--light);
+    margin: 8px 15px;
+}
+
+/* ==========================================
+   BARRA DE NAVEGACIÓN SUPERIOR
+========================================== */
+
+.content .navbar .navbar-nav .nav-link {
+    margin-left: 25px;
+    padding: 12px 0;
+    color: var(--light);
+    outline: none;
+}
+
+.content .navbar .navbar-nav .nav-link:hover,
+.content .navbar .navbar-nav .nav-link.active {
+    color: var(--primary);
+}
+
+.content .navbar .sidebar-toggler,
+.content .navbar .navbar-nav .nav-link i {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--dark);
+    border-radius: 40px;
+}
+
+.content .navbar .dropdown-item {
+    color: var(--light);
+}
+
+.content .navbar .dropdown-item:hover,
+.content .navbar .dropdown-item.active {
+    background: var(--dark);
+}
+
+.content .navbar .dropdown-toggle::after {
+    margin-left: 6px;
+    vertical-align: middle;
+    border: none;
+    content: "\f107";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    transition: .5s;
+}
+
+.content .navbar .dropdown-toggle[aria-expanded=true]::after {
+    transform: rotate(-180deg);
+}
+
+@media (max-width: 575.98px) {
+
+    .content .navbar .navbar-nav .nav-link {
+        margin-left: 15px;
+    }
+}
+
+/* ==========================================
+   DATE PICKER
+========================================== */
+
+.bootstrap-datetimepicker-widget.bottom {
+    top: auto !important;
+}
+
+.bootstrap-datetimepicker-widget .table * {
+    border-bottom-width: 0px;
+}
+
+.bootstrap-datetimepicker-widget .table th {
+    font-weight: 500;
+}
+
+.bootstrap-datetimepicker-widget.dropdown-menu {
+    padding: 10px;
+    border-radius: 2px;
+}
+
+.bootstrap-datetimepicker-widget table td.active,
+.bootstrap-datetimepicker-widget table td.active:hover {
+    background: var(--primary);
+}
+
+.bootstrap-datetimepicker-widget table td.today::before {
+    border-bottom-color: var(--primary);
+}
+
+/* ==========================================
+   BARRAS DE PROGRESO
+========================================== */
+
+.progress .progress-bar {
+    width: 0px;
+    transition: 2s;
+}
+
+/* ==========================================
+   TESTIMONIAL
+========================================== */
+
+.testimonial-carousel .owl-dots {
+    margin-top: 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.testimonial-carousel .owl-dot {
+    position: relative;
+    display: inline-block;
+    margin: 0 5px;
+    width: 15px;
+    height: 15px;
+    border: 5px solid var(--primary);
+    border-radius: 15px;
+    transition: .5s;
+}
+
+.testimonial-carousel .owl-dot.active {
+    background: var(--dark);
+    border-color: var(--primary);
+}
+
+/* ==========================================
+   LOGO CMMR
+========================================== */
+
+.logo {
+    width: 150px;
+    height: auto;
+    object-fit: contain;
+}
+
+/* ==========================================
+   VISOR CARTOGRÁFICO
+========================================== */
+
+#map {
+    width: 100%;
+    height: calc(100vh - 65px);
+    min-height: 450px;
+}
+
+/* ==========================================
+   LEAFLET - CONTROLES
+========================================== */
+
+.leaflet-container {
+    font-family: Arial, sans-serif;
+}
+
+.leaflet-control-zoom a {
+    font-weight: bold;
+}
+
+/* ==========================================
+   CMMR - POPUP SERVICIOS DE EMERGENCIA
+========================================== */
+
+/* Ventana principal */
+.popup-cmmr .leaflet-popup-content-wrapper {
+    padding: 0 !important;
+    border-radius: 10px !important;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.25);
+}
+
+/* Ancho del popup */
+.popup-cmmr .leaflet-popup-content {
+    width: 600px !important;
+    max-width: calc(100vw - 60px) !important;
+    margin: 0 !important;
+}
+
+/* Contenedor */
+.popup-cmmr .popup-servicios {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+}
+
+/* ==========================================
+   ENCABEZADO DEL POPUP
+========================================== */
+
+.popup-cmmr .popup-encabezado {
+    background: #174a78;
+    color: #ffffff;
+    padding: 15px 25px 15px 12px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 1.4;
+}
+
+/* ==========================================
+   CONTENIDO DEL POPUP
+========================================== */
+
+.popup-cmmr .popup-contenido {
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+/* Filas */
+.popup-cmmr .popup-fila {
+    padding: 8px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* Filas alternadas */
+.popup-cmmr .popup-fila:nth-child(even) {
+    background: #f3f6fa;
+}
+
+/* ==========================================
+   ETIQUETAS Y VALORES
+========================================== */
+
+.popup-cmmr .popup-etiqueta {
+    display: block;
+    color: #174a78;
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+}
+
+.popup-cmmr .popup-valor {
+    display: block;
+    color: #333333;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   BARRA DE DESPLAZAMIENTO DEL POPUP
+========================================== */
+
+.popup-cmmr .popup-contenido::-webkit-scrollbar {
+    width: 6px;
+}
+
+.popup-cmmr .popup-contenido::-webkit-scrollbar-thumb {
+    background: #9ca3af;
+    border-radius: 5px;
+}
+
+/* ==========================================
+   BOTÓN CERRAR POPUP
+========================================== */
+
+.popup-cmmr .leaflet-popup-close-button {
+    color: #ffffff !important;
+    font-size: 20px !important;
+    z-index: 10;
+}
+
+/* ==========================================
+   CMMR - MARCADORES DE SERVICIOS
+========================================== */
+
+.punto-servicio {
+    fill: #ef4444;
+    fill-opacity: 0.65;
+    stroke: #dc2626;
+    stroke-width: 2px;
+    stroke-opacity: 1;
+}
+
+/* ==========================================
+   MAPA DE CALOR
+========================================== */
+
+/*
+   Leaflet.heat utiliza Canvas.
+   No requiere reglas CSS adicionales.
+
+   Los parámetros de visualización
+   se configuran en servicios.js:
+
+   radius
+   blur
+   maxZoom
+   minOpacity
+   gradient
+*/
+
+/* ==========================================
+   AJUSTES RESPONSIVOS DEL POPUP
+========================================== */
+
+@media (max-width: 767.98px) {
+
+    .popup-cmmr .leaflet-popup-content {
+        max-width: calc(100vw - 60px) !important;
+    }
+
+    .popup-cmmr .popup-contenido {
+        max-height: 250px;
+        padding: 10px;
+    }
+
+    .popup-cmmr .popup-encabezado {
+        font-size: 12px;
+        padding: 12px 25px 12px 10px;
+    }
+}
+
+/* SUBMENÚS: TIPOGRAFÍA Y TABULACIÓN */
+.sidebar #submenuRedVial .dropdown-item,
+.sidebar #submenuHidrografia .dropdown-item,
+.sidebar #submenuRelieve .dropdown-item,
+.sidebar #submenuEstaciones .dropdown-item {
+    font-size: .80rem;
+    padding-top: .2rem;
+    padding-bottom: .2rem;
+}
+
+#tabla tbody tr,
+#tabla tbody td {
+  color: #ffffff;
+}
+
+/* TODAS LAS LETRAS EN COLOR BLANCO */
+* {
+    color: #ffffff !important;
+}
+
+/* =====================================
+   TEXTO GENERAL DEL DASHBOARD EN BLANCO
+===================================== */
+
+body,
+body p,
+body span,
+body div,
+body label,
+body small,
+body strong,
+body b,
+body i,
+body li,
+body a,
+body h1,
+body h2,
+body h3,
+body h4,
+body h5,
+body h6,
+body table,
+body thead,
+body tbody,
+body tr,
+body th,
+body td,
+body input,
+body select,
+body textarea,
+body option,
+body button,
+body .btn,
+body .form-control,
+body .form-select {
+    color: #ffffff !important;
+}
+
+/* Placeholder */
+body ::placeholder {
+    color: #ffffff !important;
+    opacity: 0.75;
+}
+
+/* =====================================
+   EXCLUIR LEAFLET
+   CONSERVAR COLORES ORIGINALES
+===================================== */
+
+.leaflet-container,
+.leaflet-container *,
+.leaflet-container *::before,
+.leaflet-container *::after {
+    color: revert !important;
+}
+
+/* No alterar textos ni controles del mapa */
+.leaflet-popup,
+.leaflet-popup-content-wrapper,
+.leaflet-popup-content,
+.leaflet-tooltip,
+.leaflet-control,
+.leaflet-control *,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+    color: revert !important;
+}
+
+/* ==========================================
+   FIN STYLE.CSS
+========================================== */
