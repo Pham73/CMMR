@@ -562,39 +562,6 @@
     padding-bottom: .2rem;
 }
 
-#tabla tbody tr,
-#tabla tbody td {
-  color: #ffffff;
-}
-
 /* ==========================================
-   TEXTO BLANCO DEL DASHBOARD
-   EXCLUIR #map Y TODO SU CONTENIDO LEAFLET
+   FIN STYLE.CSS
 ========================================== */
-
-body { color: inherit; }
-
-/* Todos los elementos fuera del mapa */
-body *:not(#map):not(#map *) {
-    color: #ffffff !important;
-}
-
-/* Evitar que el mapa herede el blanco del dashboard */
-#map { color: initial !important; }
-
-/* Colores propios del popup CMMR */
-#map .popup-cmmr .popup-encabezado,
-#map .popup-cmmr .leaflet-popup-close-button {
-    color: #ffffff !important;
-}
-#map .popup-cmmr .popup-etiqueta { color: #174a78 !important; }
-#map .popup-cmmr .popup-valor { color: #333333 !important; }
-
-/* Placeholder */
-body input:not(#map input)::placeholder,
-body textarea:not(#map textarea)::placeholder {
-    color: #ffffff !important;
-    opacity: .75;
-}
-
-/* FIN STYLE.CSS */
