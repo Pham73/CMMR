@@ -1,0 +1,1003 @@
+'use strict';
+
+const SUPABASE_URL = 'https://quqpxsxwieqievqkccpn.supabase.co';
+const SUPABASE_PUBLIC_KEY = 'sb_publishable_ClvmTbRa6ursKGP0tnYgpw_9V9fe-nB';
+
+const TABLA = 'servicios';
+const BUCKET_FOTOS = 'fotografias-servicios';
+const $ = id => document.getElementById(id);
+const resultado = $('resultado');
+
+let catalogoTS = [];
+let catalogoListo = false;
+let cliente = null;
+let perfilActual = null;
+let sesionVersion = 0;
+
+/* =====================================
+   CAMPOS DEL FORMULARIO
+===================================== */
+
+const campos = [
+
+['FECHA','Fecha','date',true],
+
+['SUBCOMANDANTE','Subcomandante / Turno','select',true,[
+'César Abraham Chavira Luevanos',
+'Hugo Alejandro Paredes Moreno',
+'Jaime Santillán Luna'
+]],
+
+['NO_ESTACION','Estación','select',true,
+['ECO 1','ECO 2','ECO 3','ECO 4','ECO 5']],
+
+['ZONA','Zona','select',true,['URBANA','RURAL']],
+
+['TS_P1','Servicios prioridad uno · urbana','select',false,[]],
+['TS_P2','Servicios prioridad dos · urbana','select',false,[]],
+['TS_P3','Servicios prioridad tres · urbana','select',false,[]],
+['TS_P4','Servicios prioridad uno · rural','select',false,[]],
+
+['HORA_SALIDA_UNIDAD','Hora salida de unidad','time'],
+['HORA_LLEGADA_UNIDAD','Hora llegada de unidad','time'],
+['TERMINO_SERVICIO','Término del servicio','time'],
+
+['NOMBRE_REPORTANTE','Nombre del reportante','text'],
+['TELEFONO','Teléfono','tel'],
+['CALLE','Calle y Número','text'],
+['COLONIA','Colonia','text'],
+['ENTRECALLES','Entre calles','text'],
+['UNIDAD_PARTICIPAN','Unidades participantes','text'],
+['PERSONAL_OPERATIVO','Personal operativo','textarea'],
+
+/* ESTACIONES QUE APOYAN: MULTISELECCIÓN */
+['ESTACION_QUE_APOYA','Estación que apoya / apoyó','multiselect',false,[
+    'ECO 1',
+    'ECO 2',
+    'ECO 3',
+    'ECO 4',
+    'ECO 5'
+]],
+
+/* CORPORACIONES PARTICIPANTES: MULTISELECCIÓN */
+['CORPORACIONES_PARTICIPAN','Corporaciones participantes','multiselect',false,[
+	'AMD',
+	'CRUZ ROJA',
+	'SECOPE',
+	'CFE',
+	'DMMA',
+	'SEDENA',
+	'CEPC',
+	'CMOP',
+	'VIALIDAD',
+	'CONAFOR',
+	'SERV. PUB.',
+	'SEG. PUB.',
+	'CONAGUA',
+	'GNA',
+	'PE',
+	'FGR',
+	'PID',
+	'SEEM',
+	'CAPUDE',
+	'TELMEX',
+    'OTRAS'
+]],
+
+['NARRATIVA_HECHOS','Narrativa de los hechos','textarea'],
+['CAPTURA_REGISTRO','Captura del registro','text']
+
+];
+
+/* =====================================
+   GENERAR CAMPOS
+===================================== */
+
+for (const [nombre,etiqueta,tipo,obligatorio,opciones] of campos) {
+
+    const col = document.createElement('div');
+    col.className = tipo === 'textarea' ? 'col-12' : 'col-md-6';
+
+    const label = document.createElement('label');
+    label.htmlFor = nombre;
+    label.className = 'form-label' + (obligatorio ? ' required' : '');
+    label.textContent = etiqueta;
+
+    col.appendChild(label);
+
+    let control;
+
+    if (tipo === 'textarea') {
+
+        control = document.createElement('textarea');
+        control.rows = 3;
+
+    } else if (tipo === 'multiselect') {
+
+        control = document.createElement('select');
+        control.multiple = true;
+        control.size = 5;
+
+        for (const opcion of opciones) {
+            const op = document.createElement('option');
+            op.value = opcion;
+            op.textContent = opcion;
+            control.appendChild(op);
+        }
+
+        control.className = 'form-select';
+
+        const ayuda = document.createElement('div');
+        ayuda.className = 'small-help mt-1';
+        ayuda.textContent =
+            'Selecciona varias opciones presionando Ctrl.';
+
+        col.appendChild(control);
+        col.appendChild(ayuda);
+
+    } else if (tipo === 'select') {
+
+        control = document.createElement('select');
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+
+        placeholder.textContent =
+            nombre === 'NO_ESTACION' ? 'Seleccionar estación' :
+            nombre === 'ZONA' ? 'Seleccionar zona' :
+            'Seleccionar...';
+
+        control.appendChild(placeholder);
+
+        for (const opcion of opciones) {
+
+            const op = document.createElement('option');
+            op.value = typeof opcion === 'string' ? opcion : opcion.descripcion;
+            op.textContent = typeof opcion === 'string'
+                ? opcion
+                : `${opcion.codigo} - ${opcion.descripcion}`;
+
+            control.appendChild(op);
+        }
+
+    } else {
+
+        control = document.createElement('input');
+        control.type = tipo;
+
+    }
+
+    control.id = nombre;
+    control.name = nombre;
+
+    if (nombre === 'NO_ESTACION') {
+        control.disabled = true;
+    }
+
+    if (tipo !== 'multiselect') {
+        control.className = 'form-control' + (tipo === 'select' ? ' form-select' : '');
+    }
+
+    control.required = Boolean(obligatorio);
+
+    if (!col.contains(control)) {
+        col.appendChild(control);
+    }
+
+    $('camposFormulario').appendChild(col);
+}
+
+/* =====================================
+   CATÁLOGO TS
+===================================== */
+
+const SELECTORES_TS = [
+    {id:'TS_P1', prioridad:1, zona:'URBANA'},
+    {id:'TS_P2', prioridad:2, zona:'URBANA'},
+    {id:'TS_P3', prioridad:3, zona:'URBANA'},
+    {id:'TS_P4', prioridad:4, zona:'RURAL'}
+];
+
+function obtenerTSSeleccionado() {
+
+    for (const grupo of SELECTORES_TS) {
+
+        const codigo = $(grupo.id).value;
+
+        if (codigo) {
+            return catalogoTS.find(t =>
+                t.ts === codigo &&
+                t.prioridad === grupo.prioridad &&
+                t.zona === grupo.zona
+            ) || null;
+        }
+    }
+
+    return null;
+}
+
+function actualizarDescripcionTS() {
+    // Sin leyenda informativa.
+}
+
+function actualizarOpcionesTS() {
+
+    const zona = $('ZONA').value;
+
+    for (const grupo of SELECTORES_TS) {
+
+        const control = $(grupo.id);
+        const previo = control.value;
+
+        control.replaceChildren(
+            new Option('Seleccionar tipo de servicio', '')
+        );
+
+        const habilitado = catalogoListo && zona === grupo.zona;
+
+        control.disabled = !habilitado;
+
+        if (habilitado) {
+
+            const lista = catalogoTS.filter(t =>
+                t.zona === grupo.zona &&
+                t.prioridad === grupo.prioridad
+            );
+
+            for (const item of lista) {
+                control.add(new Option(
+                    `${item.ts} - ${item.servicios}`,
+                    item.ts
+                ));
+            }
+
+            if (lista.some(t => t.ts === previo)) {
+                control.value = previo;
+            }
+        }
+    }
+}
+
+async function cargarCatalogoTS() {
+
+    catalogoListo = false;
+    actualizarOpcionesTS();
+
+    if (!cliente) return;
+
+    const { data, error } = await cliente
+        .from('tipos_servicio')
+        .select('ts,servicios,prioridad,zona')
+        .order('prioridad', { ascending: true })
+        .order('ts', { ascending: true });
+
+    if (error) {
+        mostrar('Error al cargar TS: ' + error.message, 'danger');
+        return;
+    }
+
+    catalogoTS = (data || []).map(t => ({
+        ts: String(t.ts || '').trim(),
+        servicios: String(t.servicios || '').trim(),
+        prioridad: Number(t.prioridad),
+        zona: String(t.zona || '').trim().toUpperCase()
+    }));
+
+    catalogoListo = true;
+    actualizarOpcionesTS();
+
+    if (!catalogoTS.length) {
+        mostrar('No se recibieron servicios TS. Revisa permisos RLS.', 'warning');
+    }
+}
+
+$('ZONA').addEventListener('change', actualizarOpcionesTS);
+
+for (const grupo of SELECTORES_TS) {
+
+    $(grupo.id).addEventListener('change', () => {
+
+        if ($(grupo.id).value) {
+
+            for (const otro of SELECTORES_TS) {
+                if (otro.id !== grupo.id) {
+                    $(otro.id).value = '';
+                }
+            }
+        }
+
+        actualizarDescripcionTS();
+    });
+}
+
+/* =====================================
+   MAPA LEAFLET
+===================================== */
+
+const mapa = L.map('mapaCaptura').setView([24.0277,-104.6532],13);
+
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19,
+    attribution:'&copy; OpenStreetMap contributors'
+}).addTo(mapa);
+
+const marcador = L.marker([24.0277,-104.6532],{
+    draggable:true
+}).addTo(mapa);
+
+function fijarCoordenadas(lat,lng,centrar=false) {
+
+    if (!Number.isFinite(lat) ||
+        !Number.isFinite(lng) ||
+        Math.abs(lat)>90 ||
+        Math.abs(lng)>180) {
+        throw Error('Coordenadas fuera de rango');
+    }
+
+    $('y').value = lat.toFixed(7);
+    $('x').value = lng.toFixed(7);
+
+    marcador.setLatLng([lat,lng]);
+
+    if (centrar) mapa.panTo([lat,lng]);
+}
+
+$('autolocalizar').addEventListener('click',() => {
+
+    const boton = $('autolocalizar');
+
+    if (!navigator.geolocation) {
+        mostrar('Este navegador no admite geolocalización.','warning');
+        return;
+    }
+
+    if (!window.isSecureContext) {
+        mostrar('El GPS requiere HTTPS o localhost.','warning');
+        return;
+    }
+
+    boton.disabled = true;
+
+    const textoOriginal = boton.innerHTML;
+
+    boton.innerHTML =
+        '<i class="fas fa-spinner fa-spin me-1"></i> Localizando...';
+
+    navigator.geolocation.getCurrentPosition(
+
+        posicion => {
+
+            const lat = posicion.coords.latitude;
+            const lng = posicion.coords.longitude;
+
+            fijarCoordenadas(lat,lng,true);
+
+            mapa.setView([lat,lng],17);
+            mapa.invalidateSize();
+
+            mostrar(
+                'Ubicación GPS obtenida. Precisión aproximada: ' +
+                Math.round(posicion.coords.accuracy) + ' m.',
+                'success'
+            );
+
+            boton.disabled = false;
+            boton.innerHTML = textoOriginal;
+        },
+
+        error => {
+
+            const mensajes = {
+                1:'Permiso de ubicación denegado.',
+                2:'Ubicación no disponible.',
+                3:'Tiempo de espera agotado.'
+            };
+
+            mostrar(
+                mensajes[error.code] || 'No se pudo obtener la ubicación GPS.',
+                'warning'
+            );
+
+            boton.disabled = false;
+            boton.innerHTML = textoOriginal;
+        },
+
+        {
+            enableHighAccuracy:true,
+            timeout:15000,
+            maximumAge:0
+        }
+    );
+});
+
+mapa.on('click',e =>
+    fijarCoordenadas(e.latlng.lat,e.latlng.lng)
+);
+
+marcador.on('dragend',() => {
+    const p = marcador.getLatLng();
+    fijarCoordenadas(p.lat,p.lng);
+});
+
+$('ubicar').addEventListener('click',() => {
+
+    try {
+
+        if ($('x').value.trim()==='' || $('y').value.trim()==='') {
+            throw Error('Escribe ambas coordenadas');
+        }
+
+        fijarCoordenadas(
+            Number($('y').value),
+            Number($('x').value),
+            true
+        );
+
+    } catch(e) {
+        mostrar(e.message,'danger');
+    }
+});
+
+$('x').addEventListener('change',sincronizarDesdeCampos);
+$('y').addEventListener('change',sincronizarDesdeCampos);
+
+function sincronizarDesdeCampos() {
+
+    if ($('x').value!=='' && $('y').value!=='') {
+
+        const lat = Number($('y').value);
+        const lng = Number($('x').value);
+
+        if (Number.isFinite(lat) &&
+            Number.isFinite(lng) &&
+            Math.abs(lat)<=90 &&
+            Math.abs(lng)<=180) {
+
+            marcador.setLatLng([lat,lng]);
+            mapa.panTo([lat,lng]);
+        }
+    }
+}
+
+fijarCoordenadas(24.0277,-104.6532);
+
+/* =====================================
+   FECHA Y MENSAJES
+===================================== */
+
+function fechaLocal() {
+
+    const d = new Date();
+    const dos = n => String(n).padStart(2,'0');
+
+    return `${d.getFullYear()}-${dos(d.getMonth()+1)}-${dos(d.getDate())}T${dos(d.getHours())}:${dos(d.getMinutes())}`;
+}
+
+const campoFecha = $('FECHA');
+campoFecha.type = 'datetime-local';
+campoFecha.value = fechaLocal();
+
+function mostrar(mensaje,tipo='info') {
+
+    resultado.className = `alert alert-${tipo} mt-3`;
+    resultado.textContent = mensaje;
+}
+
+/* =====================================
+   CONEXIÓN SUPABASE
+===================================== */
+
+try {
+
+    cliente = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLIC_KEY
+    );
+
+} catch(e) {
+
+    $('sesionEstado').textContent = e.message;
+    mostrar(e.message,'warning');
+}
+
+if (cliente) cargarCatalogoTS();
+
+/* =====================================
+   CONTROL DE ESTACIONES Y SESIÓN
+===================================== */
+
+function aplicarEstacion() {
+
+    const selector = $('NO_ESTACION');
+
+    if (!perfilActual) {
+        selector.value = '';
+        selector.disabled = true;
+        return;
+    }
+
+    const esAdmin =
+        perfilActual.rol === 'ADMIN' &&
+        perfilActual.estacion === 'CMMR';
+
+    selector.disabled = !esAdmin;
+
+    if (!esAdmin) {
+        selector.value = perfilActual.estacion;
+    }
+}
+
+async function actualizarSesion() {
+
+    if (!cliente) return;
+
+    const version = ++sesionVersion;
+
+    $('guardar').disabled = true;
+
+    const {data:{session},error} = await cliente.auth.getSession();
+
+    if (version !== sesionVersion) return;
+
+    if (error || !session) {
+
+        perfilActual = null;
+        aplicarEstacion();
+
+        $('sesionEstado').textContent =
+            'Inicia sesión para guardar servicios';
+
+        return;
+    }
+
+    const {data:perfil,error:perfilError} = await cliente
+        .from('usuarios_cmmr')
+        .select('usuario,estacion,rol,activo')
+        .eq('usuario_id',session.user.id)
+        .maybeSingle();
+
+    if (version !== sesionVersion) return;
+
+    if (perfilError || !perfil || !perfil.activo) {
+
+        perfilActual = null;
+        aplicarEstacion();
+
+        $('sesionEstado').textContent =
+            'Cuenta sin perfil activo o sin permiso de lectura';
+
+        return;
+    }
+
+    perfilActual = perfil;
+    aplicarEstacion();
+
+    $('sesionEstado').textContent =
+        `Sesión iniciada: ${perfil.usuario} · ${perfil.estacion} (${perfil.rol})`;
+
+    $('guardar').disabled = false;
+}
+
+/* =====================================
+   INICIAR SESIÓN
+===================================== */
+
+$('entrar').addEventListener('click',async() => {
+
+    if (!cliente) return;
+
+    const usuario = $('correo').value.trim().toLowerCase();
+    const contrasena = $('contrasena').value;
+
+    if (!usuario || !contrasena) {
+        mostrar('Escribe usuario y contraseña','warning');
+        return;
+    }
+
+    $('entrar').disabled = true;
+
+    try {
+
+        const {data,error} = await cliente.functions.invoke(
+            'login-cmmr',
+            {
+                body:{usuario,contrasena}
+            }
+        );
+
+        if (error) {
+            throw new Error(
+                'No fue posible contactar login-cmmr. Revisa la configuración de la función.'
+            );
+        }
+
+        if (!data?.access_token || !data?.refresh_token) {
+            throw new Error(data?.error || 'Usuario o contraseña incorrectos');
+        }
+
+        const {error:sesionError} = await cliente.auth.setSession({
+            access_token:data.access_token,
+            refresh_token:data.refresh_token
+        });
+
+        if (sesionError) throw sesionError;
+
+        $('contrasena').value = '';
+
+        await actualizarSesion();
+
+        if (!perfilActual) {
+            throw new Error('La cuenta no tiene un perfil activo autorizado');
+        }
+
+        mostrar('Sesión iniciada correctamente','success');
+
+    } catch(error) {
+
+        mostrar(
+            'No fue posible iniciar sesión: ' + error.message,
+            'danger'
+        );
+
+    } finally {
+
+        $('entrar').disabled = false;
+    }
+});
+
+/* =====================================
+   CERRAR SESIÓN
+===================================== */
+
+$('salir').addEventListener('click',async() => {
+
+    if (!cliente) return;
+
+    await cliente.auth.signOut();
+
+    perfilActual = null;
+    aplicarEstacion();
+
+    await actualizarSesion();
+
+    mostrar('Sesión cerrada','secondary');
+});
+
+if (cliente) {
+
+    cliente.auth.onAuthStateChange(() => {
+        setTimeout(() => {
+            actualizarSesion();
+        },0);
+    });
+
+    actualizarSesion();
+}
+
+
+/* =====================================
+   FOTOGRAFIAS: VALIDACION, VISTA PREVIA
+   Y COMPRESION EN EL NAVEGADOR
+===================================== */
+
+const MAX_FOTOS = 5;
+const MAX_TAMANO_ORIGINAL = 15 * 1024 * 1024; // 15 MB por archivo
+const MAX_DIMENSION_FOTO = 1600;
+const CALIDAD_JPEG = 0.70;
+
+$('fotografias').addEventListener('change', function () {
+
+    const archivos = Array.from(this.files || []);
+    const vista = $('vistaFotografias');
+    vista.replaceChildren();
+
+    if (archivos.length > MAX_FOTOS) {
+        mostrar('Puedes adjuntar un máximo de 5 fotografías.', 'warning');
+        this.value = '';
+        return;
+    }
+
+    for (const archivo of archivos) {
+
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type)) {
+            mostrar('Formato no válido. Utiliza JPG, PNG o WEBP.', 'warning');
+            this.value = '';
+            vista.replaceChildren();
+            return;
+        }
+
+        if (archivo.size > MAX_TAMANO_ORIGINAL) {
+            mostrar('Cada fotografía debe pesar como máximo 15 MB antes de comprimir.', 'warning');
+            this.value = '';
+            vista.replaceChildren();
+            return;
+        }
+
+        const imagen = document.createElement('img');
+        const url = URL.createObjectURL(archivo);
+
+        imagen.src = url;
+        imagen.alt = 'Vista previa de fotografía';
+        imagen.style.width = '110px';
+        imagen.style.height = '90px';
+        imagen.style.objectFit = 'cover';
+        imagen.style.borderRadius = '8px';
+        imagen.onload = () => URL.revokeObjectURL(url);
+
+        vista.appendChild(imagen);
+    }
+});
+
+/* Comprime y convierte cada imagen a JPEG antes de enviarla a Storage. */
+async function comprimirFotografia(archivo) {
+
+    return new Promise((resolve, reject) => {
+
+        const imagen = new Image();
+        const url = URL.createObjectURL(archivo);
+
+        imagen.onload = () => {
+
+            let ancho = imagen.naturalWidth;
+            let alto = imagen.naturalHeight;
+
+            const escala = Math.min(
+                MAX_DIMENSION_FOTO / ancho,
+                MAX_DIMENSION_FOTO / alto,
+                1
+            );
+
+            ancho = Math.max(1, Math.round(ancho * escala));
+            alto = Math.max(1, Math.round(alto * escala));
+
+            const canvas = document.createElement('canvas');
+            canvas.width = ancho;
+            canvas.height = alto;
+
+            const contexto = canvas.getContext('2d');
+            if (!contexto) {
+                URL.revokeObjectURL(url);
+                reject(new Error('No fue posible procesar la fotografía.'));
+                return;
+            }
+
+            contexto.drawImage(imagen, 0, 0, ancho, alto);
+
+            canvas.toBlob(blob => {
+                URL.revokeObjectURL(url);
+
+                if (!blob) {
+                    reject(new Error('No fue posible comprimir la fotografía.'));
+                    return;
+                }
+
+                resolve(blob);
+            }, 'image/jpeg', CALIDAD_JPEG);
+        };
+
+        imagen.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('No se pudo leer una de las fotografías.'));
+        };
+
+        imagen.src = url;
+    });
+}
+
+/* Sube las fotografías comprimidas a Supabase Storage. */
+async function subirFotografias(objectId, userId) {
+
+    const archivos = Array.from($('fotografias').files || []);
+    const rutas = [];
+
+    for (const archivo of archivos) {
+
+        const comprimida = await comprimirFotografia(archivo);
+        const nombre = `${userId}/${objectId}/${crypto.randomUUID()}.jpg`;
+
+        const { data, error } = await cliente.storage
+            .from(BUCKET_FOTOS)
+            .upload(nombre, comprimida, {
+                contentType: 'image/jpeg',
+                upsert: false
+            });
+
+        if (error) throw error;
+
+        rutas.push(data.path);
+
+        console.info(
+            `Fotografía: ${(archivo.size / 1024).toFixed(0)} KB → ` +
+            `${(comprimida.size / 1024).toFixed(0)} KB`
+        );
+    }
+
+    return rutas;
+}
+
+/* =====================================
+   GUARDAR SERVICIO
+===================================== */
+
+$('formServicio').addEventListener('submit',async e => {
+
+    e.preventDefault();
+
+    if (!cliente) return;
+
+    const {data:{user},error:authError} =
+        await cliente.auth.getUser();
+
+    if (authError || !user || !perfilActual) {
+        mostrar(
+            'Inicia sesión con un usuario autorizado antes de guardar',
+            'warning'
+        );
+        return;
+    }
+
+    aplicarEstacion();
+
+    if (!catalogoListo) {
+        mostrar('El catálogo TS no está disponible.','warning');
+        return;
+    }
+
+    if (!$('formServicio').reportValidity()) return;
+
+    const tipoSeleccionado = obtenerTSSeleccionado();
+
+    if (!tipoSeleccionado ||
+        tipoSeleccionado.zona !== $('ZONA').value) {
+
+        mostrar(
+            'Selecciona un TS válido para la zona y prioridad.',
+            'warning'
+        );
+
+        return;
+    }
+
+    if (perfilActual.rol !== 'ADMIN' &&
+        $('NO_ESTACION').value !== perfilActual.estacion) {
+
+        mostrar('Estación no autorizada','danger');
+        return;
+    }
+
+    const lat = Number($('y').value);
+    const lng = Number($('x').value);
+
+    if ($('x').value==='' ||
+        $('y').value==='' ||
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng) ||
+        Math.abs(lat)>90 ||
+        Math.abs(lng)>180) {
+
+        mostrar('Coordenadas inválidas','danger');
+        return;
+    }
+
+    /* CONSTRUIR REGISTRO */
+
+    const registro = {
+        x:lng,
+        y:lat
+    };
+
+    for (const [nombre] of campos) {
+
+        if (nombre === 'ZONA' || nombre.startsWith('TS_P')) {
+            continue;
+        }
+
+        let valor;
+
+        /* PROCESAR SELECCIÓN MÚLTIPLE */
+        if ($(nombre).multiple) {
+
+            valor = Array.from($(nombre).selectedOptions)
+                .map(op => op.value)
+                .join(', ');
+
+        } else {
+
+            valor = $(nombre).value.trim();
+        }
+
+        if (valor) {
+            registro[nombre] = valor;
+        }
+    }
+
+    registro.TS = tipoSeleccionado.ts;
+
+    if (perfilActual.rol !== 'ADMIN') {
+        registro.NO_ESTACION = perfilActual.estacion;
+    }
+
+    $('guardar').disabled = true;
+
+    try {
+
+        // PostgreSQL administra OBJECTID y geom.
+        // No se envían manualmente en el INSERT.
+
+        const { data: servicio, error } = await cliente
+            .from(TABLA)
+            .insert(registro)
+            .select('OBJECTID')
+            .single();
+
+        if (error) throw error;
+
+        // Las imágenes se comprimen en el navegador y se suben a Storage.
+        const rutasFotografias = await subirFotografias(
+            servicio.OBJECTID,
+            user.id
+        );
+
+        // Guardar únicamente las rutas en la columna JSONB FOTOGRAFIAS.
+        if (rutasFotografias.length > 0) {
+            const { error: errorFotos } = await cliente
+                .from(TABLA)
+                .update({ FOTOGRAFIAS: rutasFotografias })
+                .eq('OBJECTID', servicio.OBJECTID);
+
+            if (errorFotos) throw errorFotos;
+        }
+
+        mostrar(
+            rutasFotografias.length
+                ? `Servicio registrado correctamente. Fotografías cargadas: ${rutasFotografias.length}.`
+                : 'Servicio registrado correctamente.',
+            'success'
+        );
+
+        $('formServicio').reset();
+
+        $('FECHA').value = fechaLocal();
+        $('fotografias').value = '';
+        $('vistaFotografias').replaceChildren();
+
+        fijarCoordenadas(24.0277,-104.6532,true);
+
+        aplicarEstacion();
+        actualizarOpcionesTS();
+
+    } catch(error) {
+
+        mostrar(
+            'No se pudo guardar: ' + error.message,
+            'danger'
+        );
+
+        console.error(error);
+
+    } finally {
+
+        await actualizarSesion();
+    }
+});
+
+/* =====================================
+   LIMPIAR FORMULARIO
+===================================== */
+
+$('formServicio').addEventListener('reset',() => {
+
+    setTimeout(() => {
+
+        $('FECHA').value = fechaLocal();
+        $('fotografias').value = '';
+        $('vistaFotografias').replaceChildren();
+
+        fijarCoordenadas(24.0277,-104.6532,true);
+
+        aplicarEstacion();
+
+        actualizarOpcionesTS();
+
+    },0);
+});

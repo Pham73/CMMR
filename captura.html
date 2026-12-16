@@ -3,68 +3,104 @@
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>CMMR | Captura de servicios de emergencia</title>
+<title>DMPC | Informe de Servicios</title>
 
-    <meta name="keywords"
-          content="CMMR, GEOMFU, SIG, mapas, geomática, Durango">
+<meta name="keywords" content="CMMR, GEOMFU, SIG, mapas, geomática, Durango">
+<meta name="description" content="Visor cartográfico CMMR de servicios de emergencia">
 
-    <meta name="description"
-          content="Visor cartográfico CMMR de servicios de emergencia">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
 
-    <!-- Favicon -->
-    <link href="img/favicon.ico" rel="icon">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 
-    <!-- Fuentes -->
-    <link rel="preconnect"
-          href="https://fonts.googleapis.com">
+<link href="lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+<link href="lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet">
 
-    <link rel="preconnect"
-          href="https://fonts.gstatic.com" crossorigin>
+<link href="css/bootstrap.min.css" rel="stylesheet">
+<link href="css/style.css?v=2" rel="stylesheet">
 
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap"
-          rel="stylesheet">
-
-    <!-- Iconos -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
-          rel="stylesheet">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css"
-          rel="stylesheet">
-
-    <!-- Bibliotecas de plantilla -->
-    <link href="lib/owlcarousel/assets/owl.carousel.min.css"
-          rel="stylesheet">
-
-    <link href="lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css"
-          rel="stylesheet">
-
-    <!-- Bootstrap -->
-    <link href="css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Estilos CMMR -->
-    <link href="css/style.css?v=2" rel="stylesheet">
-
-    <!-- Leaflet -->
-    <link rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
-  body {background:#f3f6fa;}
-  #mapaCaptura {height:410px;min-height:340px;border-radius:10px;border:1px solid #d6dde5;z-index:0;}
-  #capturaContenido .cmmr-card {border:0;box-shadow:0 2px 14px #23304712;background:#fff;color:#202b39;}
-  #capturaContenido .form-label {color:#283545;font-weight:600;}
-  #capturaContenido .form-control,#capturaContenido .form-select {background:#fff;color:#212529;border:1px solid #cbd5df;}
-  #capturaContenido .required:after {content:' *';color:#dc3545;}
-  #capturaContenido .sticky-map {position:sticky;top:86px;}
-  #capturaContenido .small-help {font-size:.85rem;color:#596777;}
-  #capturaContenido textarea {min-height:90px;}
-  #capturaContenido .card-body {padding:1.4rem;}
-  #capturaContenido .alert {white-space:normal;}
-  @media(max-width:991px){#capturaContenido .sticky-map{position:static;}}
+body {
+    background:#f3f6fa;
+}
+
+#mapaCaptura {
+    height:410px;
+    min-height:340px;
+    border-radius:10px;
+    border:1px solid #d6dde5;
+    z-index:0;
+}
+
+#capturaContenido .cmmr-card {
+    border:0;
+    box-shadow:0 2px 14px #23304712;
+    background:#fff;
+    color:#202b39;
+}
+
+#capturaContenido .form-label {
+    color:#283545;
+    font-weight:600;
+}
+
+#capturaContenido .form-control,
+#capturaContenido .form-select {
+    background:#fff;
+    color:#212529;
+    border:1px solid #cbd5df;
+}
+
+#capturaContenido .required:after {
+    content:' *';
+    color:#dc3545;
+}
+
+#capturaContenido .sticky-map {
+    position:sticky;
+    top:86px;
+}
+
+#capturaContenido .small-help {
+    font-size:.85rem;
+    color:#596777;
+}
+
+#capturaContenido textarea {
+    min-height:90px;
+}
+
+#capturaContenido .card-body {
+    padding:1.4rem;
+}
+
+#capturaContenido .alert {
+    white-space:normal;
+}
+
+/* SELECTORES MULTIPLES */
+#capturaContenido select[multiple] {
+    min-height:135px;
+    padding:8px;
+    cursor:pointer;
+}
+
+#capturaContenido select[multiple] option {
+    padding:7px 10px;
+}
+
+@media(max-width:991px) {
+    #capturaContenido .sticky-map {
+        position:static;
+    }
+}
 </style>
 </head>
 
@@ -72,194 +108,242 @@
 
 <div class="container-fluid position-relative d-flex p-0">
 
-    <!-- ==========================================
-         SPINNER
-    ========================================== -->
+<!-- SPINNER -->
+<div id="spinner"
+ class="show bg-dark position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
 
-    <div id="spinner"
-         class="show bg-dark position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
-
-        <div class="spinner-border text-primary"
-             style="width: 3rem; height: 3rem;"
-             role="status">
-
-            <span class="visually-hidden">
-                Cargando...
-            </span>
-
-        </div>
-
+    <div class="spinner-border text-primary"
+         style="width:3rem;height:3rem;"
+         role="status">
+        <span class="visually-hidden">Cargando...</span>
     </div>
+</div>
 
-    <!-- ==========================================
-         MENÚ LATERAL
-    ========================================== -->
+<!-- MENÚ LATERAL -->
+<div class="sidebar pe-4 pb-3">
 
-    <div class="sidebar pe-4 pb-3">
+<nav class="navbar bg-secondary navbar-dark">
 
-        <nav class="navbar bg-secondary navbar-dark">
+<a href="index.html" class="navbar-brand mx-4 mb-3">
+    <img src="img/CMMR_logo.png" alt="CMMR" class="logo">
+</a>
 
-            <!-- LOGO -->
-            <a href="index.html"
-               class="navbar-brand mx-4 mb-3">
+<div class="navbar-nav w-100">
 
-                <img src="img/CMMR_logo.png"
-                     alt="CMMR"
-                     class="logo">
+<a href="captura.html" class="nav-link active d-flex align-items-center">
+    <i class="fas fa-pen-to-square me-2"></i>
+    <span>Captura de<br>servicios</span>
+</a>
 
-            </a>
+<a href="index.html" class="nav-link">
+    <i class="fas fa-map-location-dot me-2"></i>
+    Visor cartográfico
+</a>
 
-            <div class="navbar-nav w-100">
-                <a href="captura.html" class="nav-link active"><i class="fas fa-pen-to-square me-2"></i>Captura de servicios</a>
-                <a href="index.html" class="nav-link"><i class="fas fa-map-location-dot me-2"></i>Visor cartográfico</a>
+<div class="nav-item">
+    <a href="estadisticas.html" class="nav-link">
+        <i class="fas fa-chart-bar me-2"></i>
+        Estadísticas
+    </a>
+</div>
 
-                <!-- ======================================
-                     ESTADÍSTICAS
-                ====================================== -->
+</div>
+</nav>
+</div>
 
-                <div class="nav-item">
+<!-- CONTENIDO -->
+<div class="content">
 
-                    <a href="estadisticas.html"
-                       class="nav-link">
+<nav class="navbar navbar-expand bg-secondary navbar-dark sticky-top px-4 py-0">
 
-                        <i class="fas fa-chart-bar me-2"></i>
-                        Estadísticas
+<a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
+    <h2 class="text-primary mb-0">
+        <i class="fas fa-fire"></i>
+    </h2>
+</a>
 
-                    </a>
+<a href="#" class="sidebar-toggler flex-shrink-0">
+    <i class="fa fa-bars"></i>
+</a>
 
-                </div>
+<span class="ms-3 fw-bold">
+    Dirección Municipal de Protección Civil · Durango
+</span>
 
-            </div>
+<div class="navbar-nav align-items-center ms-auto">
 
-        </nav>
+<div class="nav-item dropdown">
 
-    </div>
+<a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+    <i class="fas fa-envelope me-2"></i>
+    <span class="d-none d-lg-inline-flex">Contacto</span>
+</a>
 
-    <!-- ==========================================
-         CONTENIDO PRINCIPAL
-    ========================================== -->
+<div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
 
-    <div class="content">
+<a href="contacto.html" class="dropdown-item">Contacto</a>
+<a href="acerca.html" class="dropdown-item">Acerca de</a>
+<a href="ayuda.html" class="dropdown-item">Ayuda</a>
 
-        <!-- BARRA SUPERIOR -->
-        <nav class="navbar navbar-expand bg-secondary navbar-dark sticky-top px-4 py-0">
+</div>
+</div>
+</div>
+</nav>
 
-            <!-- LOGO MÓVIL -->
-            <a href="index.html"
-               class="navbar-brand d-flex d-lg-none me-4">
+<!-- CAPTURA -->
+<main class="container-fluid px-4 py-4" id="capturaContenido">
 
-                <h2 class="text-primary mb-0">
-                    <i class="fas fa-fire"></i>
-                </h2>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h4 mb-1">INFORME DE SERVICIOS</h1>
+</div>
 
-            </a>
+<!-- ACCESO -->
+<div class="card mb-3 cmmr-card">
+<div class="card-body">
 
-            <!-- MOSTRAR / OCULTAR SIDEBAR -->
-            <a href="#"
-               class="sidebar-toggler flex-shrink-0">
-
-                <i class="fa fa-bars"></i>
-
-            </a>
-
-            <!-- COORDENADAS -->
-            <form class="d-none d-md-flex ms-4"
-                  onsubmit="return false;">
-
-                <input class="form-control bg-dark border-0"
-                       type="text"
-                       id="coordenadas"
-                       placeholder="Buscar coordenadas">
-
-            </form>
-
-            <!-- CONTACTO -->
-            <div class="navbar-nav align-items-center ms-auto">
-
-                <div class="nav-item dropdown">
-
-                    <a href="#"
-                       class="nav-link dropdown-toggle"
-                       data-bs-toggle="dropdown">
-
-                        <i class="fas fa-envelope me-2"></i>
-
-                        <span class="d-none d-lg-inline-flex">
-                            Contacto
-                        </span>
-
-                    </a>
-
-                    <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
-
-                        <a href="contacto.html"
-                           class="dropdown-item">
-                            Contacto
-                        </a>
-
-                        <a href="acerca.html"
-                           class="dropdown-item">
-                            Acerca de
-                        </a>
-
-                        <a href="ayuda.html"
-                           class="dropdown-item">
-                            Ayuda
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </nav>
-
-        <!-- CAPTURA DE SERVICIOS -->
-        <main class="container-fluid px-4 py-4" id="capturaContenido">
-          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-            <div><h1 class="h4 mb-1">Captura de servicios de emergencia</h1><p class="text-muted mb-0">Centro Municipal de Monitoreo de Riesgo · Durango</p></div>
-            <span class="badge bg-primary">CMMR · Registro de servicios</span>
-          </div>
-<div class="card mb-3 cmmr-card"><div class="card-body">
 <h2 class="h5">Acceso del personal autorizado</h2>
-<div class="row g-2 align-items-end"><div class="col-md-4"><label class="form-label" for="correo">Usuario</label><input id="correo" type="text" class="form-control" autocomplete="username" autocapitalize="none" spellcheck="false"></div><div class="col-md-4"><label class="form-label" for="contrasena">Contraseña</label><input id="contrasena" type="password" class="form-control" autocomplete="current-password"></div><div class="col-md-4 d-flex gap-2"><button id="entrar" class="btn btn-primary" type="button">Iniciar sesión</button><button id="salir" class="btn btn-outline-secondary" type="button">Cerrar sesión</button></div></div>
-<div id="sesionEstado" class="small-help mt-2" role="status">Comprobando sesión...</div>
-</div></div>
+
+<div class="row g-2 align-items-end">
+
+<div class="col-md-4">
+<label class="form-label" for="correo">Usuario</label>
+<input id="correo" type="text" class="form-control"
+autocomplete="username" autocapitalize="none" spellcheck="false">
+</div>
+
+<div class="col-md-4">
+<label class="form-label" for="contrasena">Contraseña</label>
+<input id="contrasena" type="password" class="form-control"
+autocomplete="current-password">
+</div>
+
+<div class="col-md-4 d-flex gap-2">
+<button id="entrar" class="btn btn-primary" type="button">Iniciar sesión</button>
+<button id="salir" class="btn btn-outline-secondary" type="button">Cerrar sesión</button>
+</div>
+
+</div>
+
+<div id="sesionEstado" class="small-help mt-2" role="status">
+Comprobando sesión...
+</div>
+
+</div>
+</div>
+
+<!-- FORMULARIO -->
 <form id="formServicio" class="row g-3" autocomplete="off">
-<div class="col-lg-7"><div class="card cmmr-card"><div class="card-body">
+
+<div class="col-lg-7">
+<div class="card cmmr-card">
+<div class="card-body">
+
 <h2 class="h5 mb-3">Información del servicio</h2>
+
 <div class="row g-3" id="camposFormulario"></div>
-</div></div></div>
-<div class="col-lg-5"><div class="sticky-map card"><div class="card-body">
-<h2 class="h5">Ubicación geográfica</h2><p class="small-help mb-2">Haz clic sobre el mapa o arrastra el marcador. También puedes escribir latitud y longitud.</p>
+
+</div>
+</div>
+</div>
+
+<!-- MAPA -->
+<div class="col-lg-5">
+
+<div class="sticky-map card">
+<div class="card-body">
+
+<h2 class="h5">Ubicación geográfica</h2>
+
+<p class="small-help mb-2">
+Haz clic sobre el mapa o arrastra el marcador.
+También puedes escribir latitud y longitud.
+</p>
+
 <div id="mapaCaptura"></div>
-<div class="row g-2 mt-2"><div class="col-6"><label class="form-label required" for="y">Latitud (y)</label><input id="y" class="form-control" type="number" min="-90" max="90" step="any" required></div><div class="col-6"><label class="form-label required" for="x">Longitud (x)</label><input id="x" class="form-control" type="number" min="-180" max="180" step="any" required></div></div>
+
+<div class="row g-2 mt-2">
+
+<div class="col-6">
+<label class="form-label required" for="y">Latitud (y)</label>
+<input id="y" class="form-control" type="number"
+min="-90" max="90" step="any" required>
+</div>
+
+<div class="col-6">
+<label class="form-label required" for="x">Longitud (x)</label>
+<input id="x" class="form-control" type="number"
+min="-180" max="180" step="any" required>
+</div>
+
+</div>
+
 <div class="d-flex flex-wrap gap-2 mt-2">
-<button id="ubicar" type="button" class="btn btn-outline-primary btn-sm">Ubicar coordenadas</button>
-<button id="autolocalizar" type="button" class="btn btn-primary btn-sm"><i class="fas fa-location-crosshairs me-1"></i> Mi ubicación GPS</button>
-</div>
-</div></div></div>
-<div class="col-12"><div class="card cmmr-card"><div class="card-body">
-<div class="d-flex flex-column flex-sm-row gap-2">
-<button class="btn btn-success" type="submit" id="guardar" disabled>Guardar servicio</button>
-<button class="btn btn-outline-secondary" type="reset">Limpiar formulario</button>
-</div>
-<div id="resultado" class="mt-3" role="status" aria-live="polite"></div>
-</div></div></div>
-</form>
-        </main>
 
+<button id="ubicar" type="button" class="btn btn-outline-primary btn-sm">
+Ubicar coordenadas
+</button>
+
+<button id="autolocalizar" type="button" class="btn btn-primary btn-sm">
+<i class="fas fa-location-crosshairs me-1"></i>
+Mi ubicación GPS
+</button>
+
+</div>
+
+</div>
+</div>
+</div>
+
+<!-- FOTOGRAFIAS DEL SERVICIO -->
+<div class="col-12">
+    <div class="card cmmr-card">
+        <div class="card-body">
+            <label class="form-label" for="fotografias">
+                Fotografías del servicio
+            </label>
+            <input
+                type="file"
+                id="fotografias"
+                class="form-control"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+            >
+            <div id="vistaFotografias" class="d-flex flex-wrap gap-2 mt-3"></div>
+        </div>
     </div>
+</div>
+
+<!-- BOTONES -->
+<div class="col-12">
+
+<div class="card cmmr-card">
+<div class="card-body">
+
+<div class="d-flex flex-column flex-sm-row gap-2">
+
+<button class="btn btn-success" type="submit" id="guardar" disabled>
+Guardar servicio
+</button>
+
+<button class="btn btn-outline-secondary" type="reset">
+Limpiar formulario
+</button>
 
 </div>
 
-<!-- ==========================================
-     DEPENDENCIAS DE PLANTILLA
-========================================== -->
+<div id="resultado" class="mt-3" role="status" aria-live="polite"></div>
 
+</div>
+</div>
+</div>
+
+</form>
+</main>
+</div>
+</div>
+
+<!-- DEPENDENCIAS -->
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script src="lib/chart/chart.min.js"></script>
@@ -271,320 +355,11 @@
 <script src="lib/tempusdominus/js/moment-timezone.min.js"></script>
 <script src="lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js"></script>
 
-<!-- ==========================================
-     LEAFLET
-========================================== -->
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-<!-- MAPA DE CALOR -->
-
-
-<!-- CSV -->
-
-
-<!-- ==========================================
-     ARCHIVOS DEL VISOR
-========================================== -->
-
-
-
-
-
-<!-- ESTACIONES Y HEATMAP -->
-
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script>
-'use strict';
-// Clave pública de Supabase (no utilizar service_role en el navegador).
-const SUPABASE_URL = 'https://quqpxsxwieqievqkccpn.supabase.co';
-const SUPABASE_PUBLIC_KEY = 'sb_publishable_ClvmTbRa6ursKGP0tnYgpw_9V9fe-nB';
-const TABLA = 'servicios';
-const $ = id => document.getElementById(id);
-const resultado = $('resultado');
-// Catálogo consultado en tiempo real desde public.tipos_servicio.
-let catalogoTS = [];
-let catalogoListo = false;
-const campos = [
- ['FECHA','Fecha','date',true],
- ['SUBCOMANDANTE','Subcomandante','text'],
- ['NO_ESTACION','Estación','select',true,['ECO 1','ECO 2','ECO 3','ECO 4','ECO 5']],
- ['ZONA','Zona','select',true,['URBANA','RURAL']],
- ['TS_P1','Servicios prioridad uno · urbana','select',false,[]],
- ['TS_P2','Servicios prioridad dos · urbana','select',false,[]],
- ['TS_P3','Servicios prioridad tres · urbana','select',false,[]],
- ['TS_P4','Servicios prioridad uno · rural','select',false,[]],
- ['HORA_SALIDA_UNIDAD','Hora salida de unidad','time'],
- ['HORA_LLEGADA_UNIDAD','Hora llegada de unidad','time'],
- ['TERMINO_SERVICIO','Término del servicio','time'],
- ['NOMBRE_REPORTANTE','Nombre del reportante','text'],
- ['TELEFONO','Teléfono','tel'],
- ['CALLE','Calle','text'],
- ['COLONIA','Colonia','text'],
- ['ENTRECALLES','Entrecalles','text'],
- ['UNIDAD_PARTICIPAN','Unidades participantes','text'],
- ['PERSONAL_OPERATIVO','Personal operativo','textarea'],
- ['ESTACION_QUE_APOYA','Estación que apoya','text'],
- ['CORPORACIONES_PARTICIPAN','Corporaciones participantes','textarea'],
- ['NARRATIVA_HECHOS','Narrativa de los hechos','textarea'],
- ['CORPORACIONES','Corporaciones','text'],
- ['CAPTURA_REGISTRO','Captura del registro','text']
-];
-for (const [nombre,etiqueta,tipo,obligatorio,opciones] of campos) {
- const col=document.createElement('div');col.className=(tipo==='textarea'?'col-12':'col-md-6');
- const label=document.createElement('label');label.htmlFor=nombre;label.className='form-label'+(obligatorio?' required':'');label.textContent=etiqueta;col.appendChild(label);
- let control;
- if(tipo==='textarea'){control=document.createElement('textarea');control.rows=3;}
- else if(tipo==='select'){
-  control=document.createElement('select');
-  const placeholder=document.createElement('option');placeholder.value='';
-  placeholder.textContent=nombre==='NO_ESTACION'?'Seleccionar estación':nombre==='ZONA'?'Seleccionar zona':'Seleccionar tipo de servicio';
-  control.appendChild(placeholder);
-  for(const opcion of opciones){
-   const op=document.createElement('option');
-   op.value=typeof opcion==='string'?opcion:opcion.descripcion;
-   op.textContent=typeof opcion==='string'?opcion:`${opcion.codigo} - ${opcion.descripcion}`;
-   control.appendChild(op);
-  }
- }
- else {control=document.createElement('input');control.type=tipo;}
- control.id=nombre;control.name=nombre;if(nombre==='NO_ESTACION')control.disabled=true;control.className='form-control'+(tipo==='select'?' form-select':'');control.required=Boolean(obligatorio);col.appendChild(control);$('camposFormulario').appendChild(col);
-}
-// El catálogo se consulta directamente en public.tipos_servicio.
-const detalleTS=document.createElement('div');
-detalleTS.className='col-12';
-detalleTS.innerHTML='<div class="alert alert-light border mb-0" role="status"><strong>Servicio seleccionado:</strong> <span id="textoTS">Selecciona una zona y un TS.</span></div>';
-$('camposFormulario').appendChild(detalleTS);
-const estadoCatalogoTS=document.createElement('div');
-estadoCatalogoTS.id='estadoCatalogoTS';
-estadoCatalogoTS.className='col-12 small-help';
-estadoCatalogoTS.textContent='Cargando catálogo TS desde Supabase...';
-$('camposFormulario').appendChild(estadoCatalogoTS);
-const SELECTORES_TS = [
- {id:'TS_P1',prioridad:1,zona:'URBANA'},
- {id:'TS_P2',prioridad:2,zona:'URBANA'},
- {id:'TS_P3',prioridad:3,zona:'URBANA'},
- {id:'TS_P4',prioridad:4,zona:'RURAL'}
-];
-function obtenerTSSeleccionado(){
- for(const grupo of SELECTORES_TS){
-  const codigo=$(grupo.id).value;
-  if(codigo)return catalogoTS.find(t=>t.ts===codigo && t.prioridad===grupo.prioridad && t.zona===grupo.zona)||null;
- }
- return null;
-}
-function actualizarDescripcionTS(){
- const item=obtenerTSSeleccionado();
- $('textoTS').textContent=item?`${item.ts} — ${item.servicios}`:'Selecciona una zona y un servicio por prioridad.';
-}
-function actualizarOpcionesTS(){
- const zona=$('ZONA').value;
- for(const grupo of SELECTORES_TS){
-  const control=$(grupo.id), previo=control.value;
-  control.replaceChildren(new Option('Seleccionar tipo de servicio',''));
-  const habilitado=catalogoListo && zona===grupo.zona;
-  control.disabled=!habilitado;
-  if(habilitado){
-   const lista=catalogoTS.filter(t=>t.zona===grupo.zona && t.prioridad===grupo.prioridad);
-   for(const item of lista)control.add(new Option(`${item.ts} - ${item.servicios}`,item.ts));
-   if(lista.some(t=>t.ts===previo))control.value=previo;
-  }
- }
- if(catalogoListo){
-  const disponibles=catalogoTS.filter(t=>t.zona===zona).length;
-  $('estadoCatalogoTS').textContent=zona?`Zona ${zona}: ${disponibles} servicios disponibles, agrupados por prioridad.`:`Catálogo TS: ${catalogoTS.length} servicios cargados. Selecciona la zona.`;
- }
- actualizarDescripcionTS();
-}
-async function cargarCatalogoTS(){
- catalogoListo=false;
- actualizarOpcionesTS();
- if(!cliente)return;
- const {data,error}=await cliente.from('tipos_servicio')
-  .select('ts,servicios,prioridad,zona').order('prioridad',{ascending:true}).order('ts',{ascending:true});
- if(error){
-  $('estadoCatalogoTS').textContent='No se pudo cargar el catálogo TS.';
-  mostrar('Error al cargar TS: '+error.message,'danger');
-  return;
- }
- catalogoTS=(data||[]).map(t=>({
-  ts:String(t.ts||'').trim(),servicios:String(t.servicios||'').trim(),
-  prioridad:Number(t.prioridad),zona:String(t.zona||'').trim().toUpperCase()
- }));
- catalogoListo=true;
- actualizarOpcionesTS();
- if(!catalogoTS.length)mostrar('No se recibieron servicios TS. Revisa permisos RLS.','warning');
-}
-$('ZONA').addEventListener('change',actualizarOpcionesTS);
-for(const grupo of SELECTORES_TS){
- $(grupo.id).addEventListener('change',()=>{
-  if($(grupo.id).value){for(const otro of SELECTORES_TS)if(otro.id!==grupo.id)$(otro.id).value='';}
-  actualizarDescripcionTS();
- });
-}
-// Leaflet: mapa independiente del mapa principal de CMMR.
-const mapa=L.map('mapaCaptura').setView([24.0277,-104.6532],13);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(mapa);
-const marcador=L.marker([24.0277,-104.6532],{draggable:true}).addTo(mapa);
-function fijarCoordenadas(lat,lng,centrar=false){
- if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)throw Error('Coordenadas fuera de rango');
- $('y').value=lat.toFixed(7);$('x').value=lng.toFixed(7);marcador.setLatLng([lat,lng]);if(centrar)mapa.panTo([lat,lng]);
-}
-// Obtener ubicación del dispositivo, actualizar marcador y campos x/y.
-$('autolocalizar').addEventListener('click', () => {
- const boton = $('autolocalizar');
- if (!navigator.geolocation) {
-  mostrar('Este navegador no admite geolocalización.', 'warning');
-  return;
- }
- if (!window.isSecureContext) {
-  mostrar('El GPS requiere HTTPS o localhost. Abre la página mediante una conexión segura.', 'warning');
-  return;
- }
- boton.disabled = true;
- const textoOriginal = boton.innerHTML;
- boton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Localizando...';
- navigator.geolocation.getCurrentPosition(
-  posicion => {
-   const lat = posicion.coords.latitude;
-   const lng = posicion.coords.longitude;
-   fijarCoordenadas(lat, lng, true);
-   mapa.setView([lat, lng], 17);
-   mapa.invalidateSize();
-   mostrar('Ubicación GPS obtenida. Precisión aproximada: ' + Math.round(posicion.coords.accuracy) + ' m.', 'success');
-   boton.disabled = false;
-   boton.innerHTML = textoOriginal;
-  },
-  error => {
-   const mensajes = {1:'Permiso de ubicación denegado.',2:'Ubicación no disponible.',3:'Tiempo de espera agotado.'};
-   mostrar(mensajes[error.code] || 'No se pudo obtener la ubicación GPS.', 'warning');
-   boton.disabled = false;
-   boton.innerHTML = textoOriginal;
-  },
-  {enableHighAccuracy:true, timeout:15000, maximumAge:0}
- );
-});
-mapa.on('click',e=>fijarCoordenadas(e.latlng.lat,e.latlng.lng));
-marcador.on('dragend',()=>{const p=marcador.getLatLng();fijarCoordenadas(p.lat,p.lng);});
-$('ubicar').addEventListener('click',()=>{
- try {if($('x').value.trim()===''||$('y').value.trim()==='')throw Error('Escribe ambas coordenadas');fijarCoordenadas(Number($('y').value),Number($('x').value),true);}
- catch(e){mostrar(e.message,'danger');}
-});
-$('x').addEventListener('change',sincronizarDesdeCampos);
-$('y').addEventListener('change',sincronizarDesdeCampos);
-function sincronizarDesdeCampos(){if($('x').value!==''&&$('y').value!==''){const lat=Number($('y').value),lng=Number($('x').value);if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){marcador.setLatLng([lat,lng]);mapa.panTo([lat,lng]);}}}
-fijarCoordenadas(24.0277,-104.6532);
-function fechaLocal(){const d=new Date();const dos=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${dos(d.getMonth()+1)}-${dos(d.getDate())}T${dos(d.getHours())}:${dos(d.getMinutes())}`;}
-$('FECHA').value=fechaLocal();
-function mostrar(mensaje,tipo='info'){resultado.className=`alert alert-${tipo} mt-3`;resultado.textContent=mensaje;}
-let cliente=null;
-try {
- if(SUPABASE_PUBLIC_KEY.includes('PEGAR_AQUI'))throw Error('Configura SUPABASE_PUBLIC_KEY antes de usar el formulario');
- cliente=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY);
-}catch(e){$('sesionEstado').textContent=e.message;mostrar(e.message,'warning');}
-let perfilActual = null;
-let sesionVersion = 0;
-if(cliente)cargarCatalogoTS();
-function aplicarEstacion(){
- const selector=$('NO_ESTACION');
- if(!perfilActual){selector.value='';selector.disabled=true;return;}
- const esAdmin=perfilActual.rol==='ADMIN' && perfilActual.estacion==='CMMR';
- selector.disabled=!esAdmin;
- if(!esAdmin)selector.value=perfilActual.estacion;
-}
-async function actualizarSesion(){
- if(!cliente)return;
- const version=++sesionVersion;
- $('guardar').disabled=true;
- const {data:{session},error}=await cliente.auth.getSession();
- if(version!==sesionVersion)return;
- if(error||!session){
-  perfilActual=null;aplicarEstacion();
-  $('sesionEstado').textContent='Inicia sesión para guardar servicios';
-  return;
- }
- const {data:perfil,error:perfilError}=await cliente.from('usuarios_cmmr')
-  .select('usuario,estacion,rol,activo')
-  .eq('usuario_id',session.user.id).maybeSingle();
- if(version!==sesionVersion)return;
- if(perfilError||!perfil||!perfil.activo){
-  perfilActual=null;aplicarEstacion();
-  $('sesionEstado').textContent='Cuenta sin perfil activo o sin permiso de lectura';
-  return;
- }
- perfilActual=perfil;aplicarEstacion();
- $('sesionEstado').textContent=`Sesión iniciada: ${perfil.usuario} · ${perfil.estacion} (${perfil.rol})`;
- $('guardar').disabled=false;
-}
-$('entrar').addEventListener('click',async()=>{
- if(!cliente)return;
- const usuario=$('correo').value.trim().toLowerCase();
- const contrasena=$('contrasena').value;
- if(!usuario||!contrasena){mostrar('Escribe usuario y contraseña','warning');return;}
- $('entrar').disabled=true;
- try{
-  const {data,error}=await cliente.functions.invoke('login-cmmr',{
-   body:{usuario,contrasena}
-  });
-  if(error)throw new Error('No fue posible contactar login-cmmr. Revisa la configuración de la función.');
-  if(!data?.access_token||!data?.refresh_token){
-   throw new Error(data?.error||'Usuario o contraseña incorrectos');
-  }
-  const {error:sesionError}=await cliente.auth.setSession({
-   access_token:data.access_token,
-   refresh_token:data.refresh_token
-  });
-  if(sesionError)throw sesionError;
-  $('contrasena').value='';
-  await actualizarSesion();
-  if(!perfilActual)throw new Error('La cuenta no tiene un perfil activo autorizado');
-  mostrar('Sesión iniciada correctamente','success');
- }catch(error){
-  mostrar('No fue posible iniciar sesión: '+error.message,'danger');
- }finally{$('entrar').disabled=false;}
-});
-$('salir').addEventListener('click',async()=>{
- if(!cliente)return;
- await cliente.auth.signOut();
- perfilActual=null;aplicarEstacion();
- await actualizarSesion();
- mostrar('Sesión cerrada','secondary');
-});
-if(cliente){
- cliente.auth.onAuthStateChange(()=>{setTimeout(()=>{actualizarSesion();},0);});
- actualizarSesion();
-}
-$('formServicio').addEventListener('submit',async e=>{
- e.preventDefault();if(!cliente)return;
- const {data:{user},error:authError}=await cliente.auth.getUser();
- if(authError||!user||!perfilActual){mostrar('Inicia sesión con un usuario autorizado antes de guardar','warning');return;}
- aplicarEstacion();
- if(!catalogoListo){mostrar('El catálogo TS no está disponible.','warning');return;}
- if(!$('formServicio').reportValidity())return;
- const tipoSeleccionado=obtenerTSSeleccionado();
- if(!tipoSeleccionado || tipoSeleccionado.zona!==$('ZONA').value){mostrar('Selecciona un TS válido para la zona y prioridad.','warning');return;}
- if(perfilActual.rol!=='ADMIN' && $('NO_ESTACION').value!==perfilActual.estacion){mostrar('Estación no autorizada','danger');return;}
- const lat=Number($('y').value),lng=Number($('x').value);
- if($('x').value===''||$('y').value===''||!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180){mostrar('Coordenadas inválidas','danger');return;}
- const registro={x:lng,y:lat};
- for(const [nombre] of campos){if(nombre==='ZONA'||nombre.startsWith('TS_P'))continue;const valor=$(nombre).value.trim();if(valor)registro[nombre]=valor;}
- registro.TS=tipoSeleccionado.ts;
- if(perfilActual.rol!=='ADMIN')registro.NO_ESTACION=perfilActual.estacion;
- $('guardar').disabled=true;
- try{
-  // No enviar OBJECTID ni geom: PostgreSQL y el trigger los generan.
-  const {error}=await cliente.from(TABLA).insert(registro);
-  if(error)throw error;
-  mostrar('Servicio registrado correctamente','success');
-  $('formServicio').reset();$('FECHA').value=fechaLocal();fijarCoordenadas(24.0277,-104.6532,true);aplicarEstacion();actualizarOpcionesTS();
- }catch(error){mostrar('No se pudo guardar: '+error.message,'danger');console.error(error);}
- finally{await actualizarSesion();}
-});
-$('formServicio').addEventListener('reset',()=>{setTimeout(()=>{$('FECHA').value=fechaLocal();fijarCoordenadas(24.0277,-104.6532,true);aplicarEstacion();actualizarOpcionesTS();},0);});
 
-</script>
-<!-- PLANTILLA -->
+<script src="js/captura.js?v=1"></script>
+
 <script src="js/main.js?v=2"></script>
 
 </body>
