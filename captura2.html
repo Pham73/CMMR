@@ -267,15 +267,21 @@ Mi ubicación GPS
 <div class="col-12">
     <div class="card cmmr-card">
         <div class="card-body">
-            <div class="form-label">Fotografías del servicio (máximo 5)</div>
+            <div class="form-label">Fotografías del servicio</div>
 
-            <label class="form-label d-block" for="camara">Tomar foto con la cámara</label>
-            <input type="file" id="camara" class="form-control mb-2"
-                accept="image/*" capture="environment">
+            <div class="d-flex gap-2">
+                <label class="btn btn-primary flex-fill">
+                    <i class="fas fa-camera me-1"></i> Tomar foto
+                    <input type="file" id="camara" class="d-none"
+                        accept="image/*" capture="environment">
+                </label>
 
-            <label class="form-label d-block" for="fotografias">Elegir de la galería</label>
-            <input type="file" id="fotografias" class="form-control"
-                accept="image/*" multiple>
+                <label class="btn btn-outline-primary flex-fill">
+                    <i class="fas fa-images me-1"></i> Galería
+                    <input type="file" id="fotografias" class="d-none"
+                        accept="image/*" multiple>
+                </label>
+            </div>
 
             <div id="vistaFotografias" class="d-flex flex-wrap gap-2 mt-3"></div>
         </div>
