@@ -85,7 +85,7 @@ const campos = [
 ]],
 
 ['NARRATIVA_HECHOS','Narrativa de los hechos','textarea'],
-['CAPTURA_REGISTRO','Captura del registro','text']
+['CAPTURA_REGISTRO','Nombre del responsable de la captura del registro','text']
 
 ];
 
