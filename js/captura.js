@@ -681,7 +681,8 @@ if (cliente) {
 ===================================== */
 
 const MAX_FOTOS = 5;
-const MAX_TAMANO_ORIGINAL = 15 * 1024 * 1024; // 15 MB por archivo
+const MAX_TAMANO_ORIGINAL = 15 * 1024 * 1024; // 15 MB antes de comprimir
+const MAX_TAMANO_COMPRIMIDA = 3 * 1024 * 1024; // 3 MB por archivo en Storage
 const MAX_DIMENSION_FOTO = 1600;
 const CALIDAD_JPEG = 0.70;
 
@@ -793,6 +794,13 @@ async function subirFotografias(objectId, userId) {
     for (const archivo of archivos) {
 
         const comprimida = await comprimirFotografia(archivo);
+
+        if (comprimida.size > MAX_TAMANO_COMPRIMIDA) {
+            throw new Error(
+                `La fotografía comprimida sigue superando 3 MB. Reduce su resolución o selecciona otra imagen.`
+            );
+        }
+
         const nombre = `${userId}/${objectId}/${crypto.randomUUID()}.jpg`;
 
         const { data, error } = await cliente.storage
@@ -861,7 +869,16 @@ $('formServicio').addEventListener('submit',async e => {
     if (perfilActual.rol !== 'ADMIN' &&
         $('NO_ESTACION').value !== perfilActual.estacion) {
 
-        mostrar('Estación no autorizada','danger');
+        mostrar(
+            `La estación del formulario (${ $('NO_ESTACION').value || 'sin valor' }) no coincide con el perfil (${perfilActual.estacion}). Cierra sesión y vuelve a ingresar.`,
+            'danger'
+        );
+        console.error('Diferencia de estación:', {
+            usuario: user.id,
+            rol: perfilActual.rol,
+            estacionPerfil: perfilActual.estacion,
+            estacionFormulario: $('NO_ESTACION').value
+        });
         return;
     }
 
@@ -914,8 +931,19 @@ $('formServicio').addEventListener('submit',async e => {
     registro.TS = tipoSeleccionado.ts;
 
     if (perfilActual.rol !== 'ADMIN') {
+        // Se usa literalmente la estación del perfil Supabase para que
+        // coincida con usuarios_cmmr.estacion en la política RLS.
         registro.NO_ESTACION = perfilActual.estacion;
     }
+
+    console.info('Validación previa de captura:', {
+        usuarioId: user.id,
+        rol: perfilActual.rol,
+        estacionPerfil: perfilActual.estacion,
+        estacionRegistro: registro.NO_ESTACION,
+        bucket: BUCKET_FOTOS,
+        fotografiasSeleccionadas: ($('fotografias').files || []).length
+    });
 
     $('guardar').disabled = true;
 
@@ -930,7 +958,18 @@ $('formServicio').addEventListener('submit',async e => {
             .select('OBJECTID')
             .single();
 
-        if (error) throw error;
+        if (error) {
+            console.error('Error INSERT servicios:', {
+                code: error.code,
+                message: error.message,
+                details: error.details,
+                hint: error.hint,
+                usuarioId: user.id,
+                perfil: perfilActual,
+                registroNO_ESTACION: registro.NO_ESTACION
+            });
+            throw error;
+        }
 
         // Las imágenes se comprimen en el navegador y se suben a Storage.
         const rutasFotografias = await subirFotografias(
@@ -968,8 +1007,13 @@ $('formServicio').addEventListener('submit',async e => {
 
     } catch(error) {
 
+        const mensaje = error.message || 'Error desconocido';
+        const esRLS = /row-level security|violates row-level/i.test(mensaje);
+
         mostrar(
-            'No se pudo guardar: ' + error.message,
+            esRLS
+                ? 'Supabase rechazó el registro por RLS. Verifica que usuarios_cmmr.usuario_id coincida con el usuario autenticado, que el perfil esté activo y que usuarios_cmmr.estacion coincida exactamente con NO_ESTACION. También revisa si existe una política RLS RESTRICTIVE.'
+                : 'No se pudo guardar: ' + mensaje,
             'danger'
         );
 

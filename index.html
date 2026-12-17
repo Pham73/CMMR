@@ -1,9 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>CMMR - Centro Municipal de Monitoreo de Riesgo en Durango</title>
+
     <meta name="keywords" content="CMMR, GEOMFU, SIG, mapas, geomática, Durango, atlas de riesgos">
     <meta name="description" content="Visor cartográfico del Atlas de Riesgos Municipal - CMMR">
 
@@ -12,7 +15,9 @@
     <!-- FUENTES E ICONOS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" rel="stylesheet">
 
     <!-- BOOTSTRAP + ESTILOS CMMR -->
@@ -22,59 +27,152 @@
     <!-- LEAFLET -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-<style>
-/* ===== Jerarquía tipográfica del sidebar =====
-   Nivel 1  Sección (BASE, PELIGROS...)   .70rem  mayúsculas
-   Nivel 2  Grupo / Estadísticas          .95rem  semibold
-   Nivel 3  Capa                          .85rem  normal
-   Nivel 4  Subcapa (Red vial)            .80rem  normal       */
-.sidebar { overflow-y: auto; }
+    <style>
+        .sidebar {
+            overflow-y: auto;
+        }
 
-.sidebar .atlas-section {
-    font-family: 'Roboto', sans-serif; font-size: .70rem; font-weight: 700;
-    text-transform: uppercase; letter-spacing: .08em; line-height: 1;
-    color: #fff; opacity: .6; padding: 1rem 1rem .35rem;
-}
+        .sidebar .atlas-section {
+            font-family: 'Roboto', sans-serif;
+            font-size: .70rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            line-height: 1;
+            color: #fff;
+            opacity: .6;
+            padding: 1rem 1rem .35rem;
+        }
 
-.sidebar .navbar-nav .nav-link {
-    font-family: 'Open Sans', sans-serif; font-size: .95rem; font-weight: 600;
-    line-height: 1.3; white-space: normal;
-}
-.sidebar .atlas-group span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.sidebar .navbar-nav .nav-link i { width: 1.25rem; text-align: center; font-size: .95rem; }
+        .sidebar .navbar-nav .nav-link {
+            font-family: 'Open Sans', sans-serif;
+            font-size: .95rem;
+            font-weight: 600;
+            line-height: 1.3;
+            white-space: normal;
+        }
 
-.sidebar .atlas-layers .dropdown-item,
-.sidebar .atlas-layers .dropdown-item label {
-    font-family: 'Open Sans', sans-serif; font-size: .85rem; font-weight: 400;
-    line-height: 1.35; white-space: normal;
-}
-.sidebar .atlas-layers .dropdown-item { padding: .3rem .5rem .3rem 1.2rem; }
+        .sidebar .atlas-group span {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
 
-.sidebar #submenuRedVial .dropdown-item,
-.sidebar #submenuHidrografia .dropdown-item,
-.sidebar #submenuRelieve .dropdown-item,
-.sidebar #submenuEstaciones .dropdown-item { font-size: .80rem; padding-top: .2rem; padding-bottom: .2rem; }
+        .sidebar .navbar-nav .nav-link i {
+            width: 1.25rem;
+            text-align: center;
+            font-size: .95rem;
+        }
 
-.sidebar .atlas-layers input { flex-shrink: 0; }
-.sidebar .atlas-layers label:has(input:disabled) { opacity: .5; cursor: default; }
-.sidebar .linea { width: 18px; flex-shrink: 0; }
-</style>
+        .sidebar .atlas-layers .dropdown-item,
+        .sidebar .atlas-layers .dropdown-item label {
+            font-family: 'Open Sans', sans-serif;
+            font-size: .85rem;
+            font-weight: 400;
+            line-height: 1.35;
+            white-space: normal;
+        }
+
+        .sidebar .atlas-layers .dropdown-item {
+            padding: .3rem .5rem .3rem 1.2rem;
+        }
+
+        .sidebar #submenuRedVial .dropdown-item,
+        .sidebar #submenuHidrografia .dropdown-item,
+        .sidebar #submenuRelieve .dropdown-item,
+        .sidebar #submenuEstaciones .dropdown-item {
+            font-size: .80rem;
+            padding-top: .2rem;
+            padding-bottom: .2rem;
+        }
+
+        .sidebar .atlas-layers input {
+            flex-shrink: 0;
+        }
+
+        .sidebar .atlas-layers label:has(input:disabled) {
+            opacity: .5;
+            cursor: default;
+        }
+
+        .sidebar .linea {
+            width: 18px;
+            flex-shrink: 0;
+        }
+
+        /* FOTOGRAFÍAS DEL POPUP: MINIATURAS DEL MISMO TAMAÑO */
+        .popup-cmmr .galeria-fotografias {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .popup-cmmr .enlace-fotografia {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            margin: 0;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .popup-cmmr .imagen-servicio {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            max-width: none !important;
+            max-height: none !important;
+            margin: 0 !important;
+            object-fit: cover;
+        }
+
+        /* POPUP: UNA SOLA BARRA DE DESPLAZAMIENTO */
+        .popup-cmmr .popup-servicios,
+        .popup-cmmr .popup-contenido,
+        .popup-cmmr .popup-fotografias,
+        .popup-cmmr .galeria-fotografias {
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+        }
+
+        .popup-cmmr .leaflet-popup-content-wrapper {
+            max-height: none !important;
+            overflow: hidden !important;
+        }
+
+        .popup-cmmr .leaflet-popup-content {
+            max-height: 320px !important;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+        }
+    </style>
 </head>
 
 <body>
+
 <div class="container-fluid position-relative d-flex p-0">
 
     <!-- SPINNER -->
-    <div id="spinner" class="show bg-dark position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
-        <div class="spinner-border text-primary" style="width:3rem;height:3rem;" role="status">
+    <div id="spinner"
+         class="show bg-dark position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+
+        <div class="spinner-border text-primary"
+             style="width:3rem;height:3rem;"
+             role="status">
+
             <span class="visually-hidden">Cargando...</span>
+
         </div>
     </div>
 
     <!-- ==========================================
          MENÚ LATERAL
     ========================================== -->
+
     <div class="sidebar pe-4 pb-3">
+
         <nav class="navbar bg-secondary navbar-dark">
 
             <a href="index.html" class="navbar-brand mx-4 mb-3">
@@ -83,411 +181,764 @@
 
             <div class="navbar-nav w-100">
 
-<!-- ============ RESPUESTA ============ -->
-<div class="atlas-section">Respuesta</div>
+                <!-- RESPUESTA -->
+                <div class="atlas-section">Respuesta</div>
 
-<!-- REGISTRO DE EMERGENCIAS -->
-<div class="nav-item dropdown">
+                <!-- REGISTRO DE EMERGENCIAS -->
+                <div class="nav-item dropdown">
 
-    <a href="#"
-       class="nav-link dropdown-toggle d-flex align-items-center atlas-group"
-       data-bs-toggle="dropdown"
-       data-bs-auto-close="outside"
-       aria-expanded="false">
+                    <a href="#"
+                       class="nav-link dropdown-toggle d-flex align-items-center atlas-group"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside"
+                       aria-expanded="false">
 
-        <i class="fas fa-helmet-safety me-2"></i>
-        <span>Registro de emergencias</span>
+                        <i class="fas fa-helmet-safety me-2"></i>
+                        <span>Registro de emergencias</span>
 
-    </a>
+                    </a>
 
-    <div class="dropdown-menu bg-transparent border-0 atlas-layers">
+                    <div class="dropdown-menu bg-transparent border-0 atlas-layers">
 
-        <!-- DENSIDAD DE EMERGENCIAS -->
-        <label class="dropdown-item d-flex align-items-center gap-2">
-            <input type="checkbox"
-                   id="heatmap"
-                   checked
-                   onchange="mostrarHeatmap(this.checked)">
-            <span>Densidad de emergencias</span>
-        </label>
+                        <label class="dropdown-item d-flex align-items-center gap-2">
 
-        <!-- ESTACIONES OPERATIVAS -->
-        <div class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox"
+                                   id="heatmap"
+                                   checked
+                                   onchange="mostrarHeatmap(this.checked)">
 
-            <input type="checkbox"
-                   id="estacionesTodasCheck">
+                            <span>Densidad de emergencias</span>
 
-            <label for="estacionesTodasCheck"
-                   class="flex-grow-1 mb-0">
-                Estaciones de Bomberos
-            </label>
+                        </label>
 
-            <a href="#submenuEstaciones"
-               class="text-reset text-decoration-none flex-shrink-0 ms-auto"
-               data-bs-toggle="collapse"
-               aria-expanded="false"
-               aria-controls="submenuEstaciones">
-                <i class="fas fa-chevron-down"></i>
-            </a>
+                        <!-- ESTACIONES -->
+                        <div class="dropdown-item d-flex align-items-center gap-2">
 
-        </div>
+                            <input type="checkbox" id="estacionesTodasCheck">
 
-        <!-- SUBMENÚ DE ESTACIONES -->
-        <div class="collapse ps-4" id="submenuEstaciones">
+                            <label for="estacionesTodasCheck" class="flex-grow-1 mb-0">
+                                Estaciones de Bomberos
+                            </label>
 
-            <label class="dropdown-item d-flex align-items-center gap-2">
-                <input type="checkbox"
-                       id="atlas_8_0"
-                       class="estacion-sub"
-                       name="estaciones"
-                       value="1"
-                       onchange="mostrarServicios(this)">
-                <span>ECO 1</span>
-            </label>
+                            <a href="#submenuEstaciones"
+                               class="text-reset text-decoration-none flex-shrink-0 ms-auto"
+                               data-bs-toggle="collapse"
+                               aria-expanded="false"
+                               aria-controls="submenuEstaciones">
 
-            <label class="dropdown-item d-flex align-items-center gap-2">
-                <input type="checkbox"
-                       id="atlas_8_1"
-                       class="estacion-sub"
-                       name="estaciones"
-                       value="2"
-                       onchange="mostrarServicios(this)">
-                <span>ECO 2</span>
-            </label>
+                                <i class="fas fa-chevron-down"></i>
 
-            <label class="dropdown-item d-flex align-items-center gap-2">
-                <input type="checkbox"
-                       id="atlas_8_2"
-                       class="estacion-sub"
-                       name="estaciones"
-                       value="3"
-                       onchange="mostrarServicios(this)">
-                <span>ECO 3</span>
-            </label>
+                            </a>
 
-            <label class="dropdown-item d-flex align-items-center gap-2">
-                <input type="checkbox"
-                       id="atlas_8_3"
-                       class="estacion-sub"
-                       name="estaciones"
-                       value="4"
-                       onchange="mostrarServicios(this)">
-                <span>ECO 4</span>
-            </label>
+                        </div>
 
-            <label class="dropdown-item d-flex align-items-center gap-2">
-                <input type="checkbox"
-                       id="atlas_8_4"
-                       class="estacion-sub"
-                       name="estaciones"
-                       value="5"
-                       onchange="mostrarServicios(this)">
-                <span>ECO 5</span>
-            </label>
+                        <!-- SUBMENÚ ESTACIONES -->
+                        <div class="collapse ps-4" id="submenuEstaciones">
 
-        </div>
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" id="atlas_8_0"
+                                       class="estacion-sub" name="estaciones"
+                                       value="1" onchange="mostrarServicios(this)">
+                                <span>ECO 1</span>
+                            </label>
 
-    </div>
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" id="atlas_8_1"
+                                       class="estacion-sub" name="estaciones"
+                                       value="2" onchange="mostrarServicios(this)">
+                                <span>ECO 2</span>
+                            </label>
 
-</div>
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" id="atlas_8_2"
+                                       class="estacion-sub" name="estaciones"
+                                       value="3" onchange="mostrarServicios(this)">
+                                <span>ECO 3</span>
+                            </label>
 
-<!-- ESTADÍSTICAS -->
-<div class="nav-item">
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" id="atlas_8_3"
+                                       class="estacion-sub" name="estaciones"
+                                       value="4" onchange="mostrarServicios(this)">
+                                <span>ECO 4</span>
+                            </label>
 
-    <a href="estadisticas.html" class="nav-link">
-        <i class="fas fa-chart-bar me-2"></i>
-        Estadísticas
-    </a>
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" id="atlas_8_4"
+                                       class="estacion-sub" name="estaciones"
+                                       value="5" onchange="mostrarServicios(this)">
+                                <span>ECO 5</span>
+                            </label>
 
-</div>
+                        </div>
+                    </div>
+                </div>
 
-<!-- 10. INFRAESTRUCTURA DE EMERGENCIA -->
-<div class="nav-item dropdown">
+                <!-- ESTADÍSTICAS -->
+                <div class="nav-item">
+                    <a href="estadisticas.html" class="nav-link">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Estadísticas
+                    </a>
+                </div>
 
-    <a href="#" class="nav-link dropdown-toggle d-flex align-items-center atlas-group"
-       data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-        <i class="fas fa-shield-halved me-2"></i>
-        <span>Infraestructura de emergencia</span>
-    </a>
+                <!-- INFRAESTRUCTURA DE EMERGENCIA -->
+                <div class="nav-item dropdown">
 
-    <div class="dropdown-menu bg-transparent border-0 atlas-layers">
+                    <a href="#"
+                       class="nav-link dropdown-toggle d-flex align-items-center atlas-group"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside">
 
-        <label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar">
-            <input type="checkbox" id="pend_bomberos" disabled>
-            <span>Estaciones de bomberos</span>
-        </label>
+                        <i class="fas fa-shield-halved me-2"></i>
+                        <span>Infraestructura de emergencia</span>
 
-        <label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar">
-            <input type="checkbox" id="pend_hospitales" disabled>
-            <span>Hospitales y centros de salud</span>
-        </label>
+                    </a>
 
-        <label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar">
-            <input type="checkbox" id="pend_pc" disabled>
-            <span>Protección civil y Cruz Roja</span>
-        </label>
+                    <div class="dropdown-menu bg-transparent border-0 atlas-layers">
 
-        <label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar">
-            <input type="checkbox" id="pend_refugios" disabled>
-            <span>Refugios temporales</span>
-        </label>
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_bomberos" disabled>
+                            <span>Estaciones de bomberos</span>
+                        </label>
 
-        <label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar">
-            <input type="checkbox" id="pend_hidrantes" disabled>
-            <span>Hidrantes</span>
-        </label>
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_hospitales" disabled>
+                            <span>Hospitales y centros de salud</span>
+                        </label>
 
-        <label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar">
-            <input type="checkbox" id="pend_evacuacion" disabled>
-            <span>Rutas de evacuación</span>
-        </label>
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_pc" disabled>
+                            <span>Protección civil y Cruz Roja</span>
+                        </label>
 
-    </div>
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_refugios" disabled>
+                            <span>Refugios temporales</span>
+                        </label>
 
-</div>
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_hidrantes" disabled>
+                            <span>Hidrantes</span>
+                        </label>
 
-<!-- ============ MONITOREO METEOROLÓGICO ============ -->
-<div class="atlas-section">Monitoreo meteorológico</div>
-<div class="nav-item dropdown">
-  <a href="#" class="nav-link dropdown-toggle d-flex align-items-center atlas-group" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-    <i class="fas fa-cloud-sun me-2"></i><span>Estaciones meteorológicas</span>
-  </a>
-  <div class="dropdown-menu bg-transparent border-0 atlas-layers">
-    <label class="dropdown-item d-flex align-items-center gap-2">
-      <input type="checkbox" id="meteorologiaCheck" onchange="mostrarMeteorologia(this.checked)">
-      <span>Estaciones meteorológicas</span>
-    </label>
-    <label class="dropdown-item d-flex align-items-center gap-2">
-      <input type="checkbox" class="meteo-variable" value="temp" onchange="mostrarVariableMeteo(this)">
-      <span>Temperatura ambiental</span>
-    </label>
-    <label class="dropdown-item d-flex align-items-center gap-2">
-      <input type="checkbox" class="meteo-variable" value="hum" onchange="mostrarVariableMeteo(this)">
-      <span>Humedad relativa</span>
-    </label>
-    <label class="dropdown-item d-flex align-items-center gap-2">
-      <input type="checkbox" class="meteo-variable" value="winddir" onchange="mostrarVariableMeteo(this)">
-      <span>Viento: velocidad y dirección (animado)</span>
-    </label>
-    <label class="dropdown-item d-flex align-items-center gap-2">
-      <input type="checkbox" class="meteo-variable" value="gust" onchange="mostrarVariableMeteo(this)">
-      <span>Rachas de viento</span>
-    </label>
-    <label class="dropdown-item d-flex align-items-center gap-2">
-      <input type="checkbox" class="meteo-variable" value="rain_day" onchange="mostrarVariableMeteo(this)">
-      <span>Precipitación diaria</span>
-    </label>
-    <label class="dropdown-item d-flex align-items-center gap-2">
-      <input type="checkbox" class="meteo-variable" value="bar" onchange="mostrarVariableMeteo(this)">
-      <span>Presión atmosférica</span>
-    </label>
-  </div>
-  <div class="nav-item">
-  <a href="historial.html" class="nav-link d-flex align-items-center"
-     onclick="mostrarHistoricoMeteorologico(true); return false;">
-    <i class="fas fa-history me-2"></i>
-    <span>Registro histórico</span>
-  </a>
-</div>
-</div>
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_evacuacion" disabled>
+                            <span>Rutas de evacuación</span>
+                        </label>
 
-<!-- ============ RIESGO ============ -->
-<div class="atlas-section">Riesgo</div>
+                    </div>
+                </div>
 
-<!-- 9. RIESGO (SÍNTESIS) -->
-<div class="nav-item dropdown">
-<a href="#" class="nav-link dropdown-toggle d-flex align-items-center atlas-group" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="fas fa-triangle-exclamation me-2"></i><span>Mapas de <br>riesgo</span></a>
-<div class="dropdown-menu bg-transparent border-0 atlas-layers">
-<label class="dropdown-item d-flex align-items-center gap-2" ><input type="checkbox" id="riesgoInundacionCheck" onchange="mostrarRiesgoInundacion(this.checked)"><span>Riesgo por inundación</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" id="areasPrioritariasCheck" onchange="mostrarAreasPrioritarias(this.checked)"><span>Riesgo por incendios de pastizales</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" id="incendiosForestalesCheck" onchange="mostrarIncendiosForestales(this.checked)"><span>Riesgo por incendios forestales</span></label>
-</div>
-</div>
+                <!-- MONITOREO METEOROLÓGICO -->
+                <div class="atlas-section">Monitoreo meteorológico</div>
 
-<!-- ============ PELIGROS ============ -->
-<div class="atlas-section">Base cartográfica</div>
+                <div class="nav-item dropdown">
 
-<!-- 1. INFORMACIÓN GEOGRÁFICA BÁSICA -->
-<div class="nav-item dropdown">
-<a href="#" class="nav-link dropdown-toggle d-flex align-items-center atlas-group" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="fas fa-map me-2"></i><span>Información territorial</span></a>
-<div class="dropdown-menu bg-transparent border-0 atlas-layers">
-<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" id="municipioCheck" onchange="mostrarMunicipio(this.checked)"><span>Límite municipal</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" id="coloniasCheck" onchange="mostrarColonias(this.checked)"><span>Colonias y fraccionamientos</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" id="ejidosCheck" onchange="mostrarEjidos(this.checked)"><span>Ejidos y comunidades</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" id="localidadesCheck" onchange="mostrarLocalidades(this.checked)"><span>Localidades</span></label>
+                    <a href="#"
+                       class="nav-link dropdown-toggle d-flex align-items-center atlas-group"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside">
 
-<!-- Red vial (casilla general + subcapas) -->
-<div class="dropdown-item d-flex align-items-center gap-2">
-    <input type="checkbox" id="redVialTodasCheck" onchange="mostrarTodaRedVial(this.checked)">
-    <label for="redVialTodasCheck" class="flex-grow-1 mb-0">Red vial</label>
-    <a href="#submenuRedVial" class="text-reset text-decoration-none" data-bs-toggle="collapse" aria-expanded="false" aria-controls="submenuRedVial"><i class="fas fa-chevron-down"></i></a>
-</div>
-<div class="collapse ps-4" id="submenuRedVial">
-    <label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" class="vial-sub" id="vial_AUTOPISTA" onchange="mostrarRedVial('AUTOPISTA', this.checked)"><span class="linea" style="border-top:3px solid #d32f2f;"></span><span>Autopista</span></label>
-    <label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" class="vial-sub" id="vial_PAVIMENTADA" onchange="mostrarRedVial('PAVIMENTADA', this.checked)"><span class="linea" style="border-top:3px solid #f57c00;"></span><span>Pavimentada</span></label>
-    <label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" class="vial-sub" id="vial_VIALIDAD" onchange="mostrarRedVial('VIALIDAD', this.checked)"><span class="linea" style="border-top:2px solid #616161;"></span><span>Vialidad</span></label>
-    <label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" class="vial-sub" id="vial_TERRACERIA" onchange="mostrarRedVial('TERRACERIA', this.checked)"><span class="linea" style="border-top:2px solid #795548;"></span><span>Terracería</span></label>
-    <label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" class="vial-sub" id="vial_BRECHA" onchange="mostrarRedVial('BRECHA', this.checked)"><span class="linea" style="border-top:2px dashed #a1887f;"></span><span>Brecha</span></label>
-    <label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" class="vial-sub" id="vial_VEREDA" onchange="mostrarRedVial('VEREDA', this.checked)"><span class="linea" style="border-top:2px dotted #388e3c;"></span><span>Vereda</span></label>
-</div>
+                        <i class="fas fa-cloud-sun me-2"></i>
+                        <span>Estaciones meteorológicas</span>
 
-<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" id="vegetacionCheck" onchange="mostrarVegetacion(this.checked)"><span>Uso de suelo y vegetación</span></label>
-<!-- Hidrografía: selección general y subcapas -->
-<div class="dropdown-item d-flex align-items-center gap-2">
-    <input type="checkbox" id="hidrografiaTodasCheck">
-    <label for="hidrografiaTodasCheck" class="flex-grow-1 mb-0">Hidrografía</label>
-    <a href="#submenuHidrografia" class="text-reset text-decoration-none" data-bs-toggle="collapse" aria-expanded="false" aria-controls="submenuHidrografia" aria-label="Desplegar Hidrografía"><i class="fas fa-chevron-down"></i></a>
-</div>
-<div class="collapse ps-4" id="submenuHidrografia">
-    <label class="dropdown-item d-flex align-items-center gap-2" for="hidro_corrientes">
-        <input type="checkbox" id="hidro_corrientes" onchange="mostrarHidrografia('corrientes', this.checked)">
-        <span>Corrientes de agua</span>
-    </label>
-    <label class="dropdown-item d-flex align-items-center gap-2" for="hidro_cuerpos">
-        <input type="checkbox" id="hidro_cuerpos" onchange="mostrarHidrografia('cuerpos', this.checked)">
-        <span>Cuerpos de agua</span>
-    </label>
-    <label class="dropdown-item d-flex align-items-center gap-2" for="hidro_canales">
-        <input type="checkbox" id="hidro_canales" onchange="mostrarHidrografia('canales', this.checked)">
-        <span>Canales</span>
-    </label>
-    <label class="dropdown-item d-flex align-items-center gap-2" for="hidro_acueductos">
-        <input type="checkbox" id="hidro_acueductos" onchange="mostrarHidrografia('acueductos', this.checked)">
-        <span>Acueductos</span>
-    </label>
-    <label class="dropdown-item d-flex align-items-center gap-2" for="hidro_presas">
-        <input type="checkbox" id="hidro_presas" onchange="mostrarHidrografia('presas', this.checked)">
-        <span>Presas</span>
-    </label>
-    <label class="dropdown-item d-flex align-items-center gap-2" for="hidro_plantas">
-        <input type="checkbox" id="hidro_plantas" onchange="mostrarHidrografia('plantas', this.checked)">
-        <span>Plantas de agua</span>
-    </label>
-</div>
+                    </a>
 
-<!-- Relieve y pendientes: selección general y subcapas -->
-<div class="dropdown-item d-flex align-items-center gap-2">
-    <input type="checkbox" id="relieveTodasCheck">
-    <label for="relieveTodasCheck" class="flex-grow-1 mb-0">Relieve y pendientes</label>
-    <a href="#submenuRelieve" class="text-reset text-decoration-none" data-bs-toggle="collapse" aria-expanded="false" aria-controls="submenuRelieve" aria-label="Desplegar Relieve y pendientes"><i class="fas fa-chevron-down"></i></a>
-</div>
-<div class="collapse ps-4" id="submenuRelieve">
-<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" id="elevacionCheck" onchange="mostrarTopografia('elevacion', this.checked)"><span>Elevación</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2"><input type="checkbox" id="pendienteCheck" onchange="mostrarTopografia('pendiente', this.checked)"><span>Pendiente</span></label>
-</div>
-</div>
-</div>
+                    <div class="dropdown-menu bg-transparent border-0 atlas-layers">
 
-<!-- ============ PELIGROS ============ -->
-<div class="atlas-section">Peligros</div>
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="meteorologiaCheck"
+                                   onchange="mostrarMeteorologia(this.checked)">
+                            <span>Estaciones meteorológicas</span>
+                        </label>
 
-<!-- 2. GEOLÓGICOS -->
-<div class="nav-item dropdown">
-<a href="#" class="nav-link dropdown-toggle d-flex align-items-center atlas-group" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="fas fa-mountain me-2"></i><span>Geológicos</span></a>
-<div class="dropdown-menu bg-transparent border-0 atlas-layers">
-<!-- FALLAS GEOLÓGICAS -->
-<label class="dropdown-item d-flex align-items-center gap-2">
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" class="meteo-variable"
+                                   value="temp" onchange="mostrarVariableMeteo(this)">
+                            <span>Temperatura ambiental</span>
+                        </label>
 
-    <input type="checkbox"
-           id="fallasCheck"
-           onchange="mostrarFallas(this.checked)">
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" class="meteo-variable"
+                                   value="hum" onchange="mostrarVariableMeteo(this)">
+                            <span>Humedad relativa</span>
+                        </label>
 
-    <span class="linea"
-          style="border-top:3px solid #d32f2f;">
-    </span>
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" class="meteo-variable"
+                                   value="winddir" onchange="mostrarVariableMeteo(this)">
+                            <span>Viento: velocidad y dirección (animado)</span>
+                        </label>
 
-    <span>Fallas</span>
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" class="meteo-variable"
+                                   value="gust" onchange="mostrarVariableMeteo(this)">
+                            <span>Rachas de viento</span>
+                        </label>
 
-</label>
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" class="meteo-variable"
+                                   value="rain_day" onchange="mostrarVariableMeteo(this)">
+                            <span>Precipitación diaria</span>
+                        </label>
 
-<!-- FRACTURAS GEOLÓGICAS -->
-<label class="dropdown-item d-flex align-items-center gap-2">
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" class="meteo-variable"
+                                   value="bar" onchange="mostrarVariableMeteo(this)">
+                            <span>Presión atmosférica</span>
+                        </label>
 
-    <input type="checkbox"
-           id="fracturasCheck"
-           onchange="mostrarFracturas(this.checked)">
+                    </div>
 
-    <span class="linea"
-          style="border-top:2px dashed #8e24aa;">
-    </span>
+                    <div class="nav-item">
+                        <a href="historial.html"
+                           class="nav-link d-flex align-items-center"
+                           onclick="mostrarHistoricoMeteorologico(true); return false;">
 
-    <span>Fracturas</span>
+                            <i class="fas fa-history me-2"></i>
+                            <span>Registro histórico</span>
 
-</label>
-</div>
-</div>
+                        </a>
+                    </div>
+                </div>
 
-<!-- 3. HIDROMETEOROLÓGICOS -->
-<div class="nav-item dropdown">
-<a href="#" class="nav-link dropdown-toggle d-flex align-items-center atlas-group" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="fas fa-cloud-rain me-2"></i><span>Hidrometeorológicos</span></a>
-<div class="dropdown-menu bg-transparent border-0 atlas-layers">
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_inundaciones" disabled><span>Inundaciones</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_encharcamientos" disabled><span>Encharcamientos</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_sequias" disabled><span>Sequías</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_temperaturas" disabled><span>Temperaturas extremas (heladas y ondas de calor)</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_granizo" disabled><span>Granizadas y nevadas</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_tormentas" disabled><span>Tormentas eléctricas</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_vientos" disabled><span>Vientos fuertes</span></label>
-</div>
-</div>
+                <!-- RIESGO -->
+                <div class="atlas-section">Riesgo</div>
 
-<!-- 4. QUÍMICO-TECNOLÓGICOS -->
-<div class="nav-item dropdown">
-<a href="#" class="nav-link dropdown-toggle d-flex align-items-center atlas-group" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="fas fa-fire me-2"></i><span>Químico-tecnológicos</span></a>
-<div class="dropdown-menu bg-transparent border-0 atlas-layers">
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_incendiosUrbanos" disabled><span>Incendios urbanos</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_gasolineras" disabled><span>Gasolineras y gaseras</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_ductos" disabled><span>Ductos de gas</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_industrias" disabled><span>Industrias peligrosas</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_transporteMP" disabled><span>Rutas de materiales peligrosos</span></label>
-</div>
-</div>
+                <div class="nav-item dropdown">
 
-<!-- 5. SANITARIO-ECOLÓGICOS -->
-<div class="nav-item dropdown">
-<a href="#" class="nav-link dropdown-toggle d-flex align-items-center atlas-group" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="fas fa-leaf me-2"></i><span>Sanitario-ecológicos</span></a>
-<div class="dropdown-menu bg-transparent border-0 atlas-layers">
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_alacranismo" disabled><span>Alacranismo</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_vectores" disabled><span>Enfermedades por vector (dengue)</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_contaminacion" disabled><span>Contaminación de aire y agua</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_descargas" disabled><span>Descargas de aguas residuales</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_residuos" disabled><span>Residuos peligrosos y tiraderos</span></label>
-</div>
-</div>
+                    <a href="#"
+                       class="nav-link dropdown-toggle d-flex align-items-center atlas-group"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside">
 
-<!-- 6. SOCIO-ORGANIZATIVOS -->
-<div class="nav-item dropdown">
-<a href="#" class="nav-link dropdown-toggle d-flex align-items-center atlas-group" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="fas fa-users me-2"></i><span>Socio-organizativos</span></a>
-<div class="dropdown-menu bg-transparent border-0 atlas-layers">
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_concentraciones" disabled><span>Concentraciones masivas y eventos</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_accidentes" disabled><span>Accidentes viales</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_serviciosVitales" disabled><span>Interrupción de servicios vitales</span></label>
-</div>
-</div>
+                        <i class="fas fa-triangle-exclamation me-2"></i>
+                        <span>Mapas de riesgo</span>
 
-<!-- ============ EXPOSICIÓN Y VULNERABILIDAD ============ -->
-<div class="atlas-section">Exposición y vulnerabilidad</div>
+                    </a>
 
-<!-- 7. EXPOSICIÓN -->
-<div class="nav-item dropdown">
-<a href="#" class="nav-link dropdown-toggle d-flex align-items-center atlas-group" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="fas fa-building me-2"></i><span>Exposición</span></a>
-<div class="dropdown-menu bg-transparent border-0 atlas-layers">
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_densidad" disabled><span>Densidad poblacional</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_escuelas" disabled><span>Escuelas</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_guarderias" disabled><span>Guarderías y asilos</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_infraCritica" disabled><span>Infraestructura crítica (agua, energía)</span></label>
-</div>
-</div>
+                    <div class="dropdown-menu bg-transparent border-0 atlas-layers">
 
-<!-- 8. VULNERABILIDAD -->
-<div class="nav-item dropdown">
-<a href="#" class="nav-link dropdown-toggle d-flex align-items-center atlas-group" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><i class="fas fa-house me-2"></i><span>Vulnerabilidad</span></a>
-<div class="dropdown-menu bg-transparent border-0 atlas-layers">
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_marginacion" disabled><span>Índice de marginación</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_viviendas" disabled><span>Viviendas vulnerables</span></label>
-<label class="dropdown-item d-flex align-items-center gap-2" title="Capa pendiente de integrar"><input type="checkbox" id="pend_grupos" disabled><span>Grupos vulnerables</span></label>
-</div>
-</div>
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="riesgoInundacionCheck"
+                                   onchange="mostrarRiesgoInundacion(this.checked)">
+                            <span>Riesgo por inundación</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="areasPrioritariasCheck"
+                                   onchange="mostrarAreasPrioritarias(this.checked)">
+                            <span>Riesgo por incendios de pastizales</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="incendiosForestalesCheck"
+                                   onchange="mostrarIncendiosForestales(this.checked)">
+                            <span>Riesgo por incendios forestales</span>
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- BASE CARTOGRÁFICA -->
+                <div class="atlas-section">Base cartográfica</div>
+
+                <div class="nav-item dropdown">
+
+                    <a href="#"
+                       class="nav-link dropdown-toggle d-flex align-items-center atlas-group"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside">
+
+                        <i class="fas fa-map me-2"></i>
+                        <span>Información territorial</span>
+
+                    </a>
+
+                    <div class="dropdown-menu bg-transparent border-0 atlas-layers">
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="municipioCheck"
+                                   onchange="mostrarMunicipio(this.checked)">
+                            <span>Límite municipal</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="coloniasCheck"
+                                   onchange="mostrarColonias(this.checked)">
+                            <span>Colonias y fraccionamientos</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="ejidosCheck"
+                                   onchange="mostrarEjidos(this.checked)">
+                            <span>Ejidos y comunidades</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="localidadesCheck"
+                                   onchange="mostrarLocalidades(this.checked)">
+                            <span>Localidades</span>
+                        </label>
+
+                        <!-- RED VIAL -->
+                        <div class="dropdown-item d-flex align-items-center gap-2">
+
+                            <input type="checkbox" id="redVialTodasCheck">
+
+                            <label for="redVialTodasCheck" class="flex-grow-1 mb-0">
+                                Red vial
+                            </label>
+
+                            <a href="#submenuRedVial"
+                               class="text-reset text-decoration-none"
+                               data-bs-toggle="collapse"
+                               aria-expanded="false"
+                               aria-controls="submenuRedVial">
+
+                                <i class="fas fa-chevron-down"></i>
+
+                            </a>
+                        </div>
+
+                        <div class="collapse ps-4" id="submenuRedVial">
+
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" class="vial-sub"
+                                       id="vial_AUTOPISTA"
+                                       onchange="mostrarRedVial('AUTOPISTA', this.checked)">
+                                <span class="linea" style="border-top:3px solid #d32f2f;"></span>
+                                <span>Autopista</span>
+                            </label>
+
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" class="vial-sub"
+                                       id="vial_PAVIMENTADA"
+                                       onchange="mostrarRedVial('PAVIMENTADA', this.checked)">
+                                <span class="linea" style="border-top:3px solid #f57c00;"></span>
+                                <span>Pavimentada</span>
+                            </label>
+
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" class="vial-sub"
+                                       id="vial_VIALIDAD"
+                                       onchange="mostrarRedVial('VIALIDAD', this.checked)">
+                                <span class="linea" style="border-top:2px solid #616161;"></span>
+                                <span>Vialidad</span>
+                            </label>
+
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" class="vial-sub"
+                                       id="vial_TERRACERIA"
+                                       onchange="mostrarRedVial('TERRACERIA', this.checked)">
+                                <span class="linea" style="border-top:2px solid #795548;"></span>
+                                <span>Terracería</span>
+                            </label>
+
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" class="vial-sub"
+                                       id="vial_BRECHA"
+                                       onchange="mostrarRedVial('BRECHA', this.checked)">
+                                <span class="linea" style="border-top:2px dashed #a1887f;"></span>
+                                <span>Brecha</span>
+                            </label>
+
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" class="vial-sub"
+                                       id="vial_VEREDA"
+                                       onchange="mostrarRedVial('VEREDA', this.checked)">
+                                <span class="linea" style="border-top:2px dotted #388e3c;"></span>
+                                <span>Vereda</span>
+                            </label>
+
+                        </div>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="vegetacionCheck"
+                                   onchange="mostrarVegetacion(this.checked)">
+                            <span>Uso de suelo y vegetación</span>
+                        </label>
+
+                        <!-- HIDROGRAFÍA -->
+                        <div class="dropdown-item d-flex align-items-center gap-2">
+
+                            <input type="checkbox" id="hidrografiaTodasCheck">
+
+                            <label for="hidrografiaTodasCheck" class="flex-grow-1 mb-0">
+                                Hidrografía
+                            </label>
+
+                            <a href="#submenuHidrografia"
+                               class="text-reset text-decoration-none"
+                               data-bs-toggle="collapse"
+                               aria-expanded="false"
+                               aria-controls="submenuHidrografia">
+
+                                <i class="fas fa-chevron-down"></i>
+
+                            </a>
+                        </div>
+
+                        <div class="collapse ps-4" id="submenuHidrografia">
+
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" id="hidro_corrientes"
+                                       onchange="mostrarHidrografia('corrientes', this.checked)">
+                                <span>Corrientes de agua</span>
+                            </label>
+
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" id="hidro_cuerpos"
+                                       onchange="mostrarHidrografia('cuerpos', this.checked)">
+                                <span>Cuerpos de agua</span>
+                            </label>
+
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" id="hidro_canales"
+                                       onchange="mostrarHidrografia('canales', this.checked)">
+                                <span>Canales</span>
+                            </label>
+
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" id="hidro_acueductos"
+                                       onchange="mostrarHidrografia('acueductos', this.checked)">
+                                <span>Acueductos</span>
+                            </label>
+
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" id="hidro_presas"
+                                       onchange="mostrarHidrografia('presas', this.checked)">
+                                <span>Presas</span>
+                            </label>
+
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" id="hidro_plantas"
+                                       onchange="mostrarHidrografia('plantas', this.checked)">
+                                <span>Plantas de agua</span>
+                            </label>
+
+                        </div>
+
+                        <!-- RELIEVE -->
+                        <div class="dropdown-item d-flex align-items-center gap-2">
+
+                            <input type="checkbox" id="relieveTodasCheck">
+
+                            <label for="relieveTodasCheck" class="flex-grow-1 mb-0">
+                                Relieve y pendientes
+                            </label>
+
+                            <a href="#submenuRelieve"
+                               class="text-reset text-decoration-none"
+                               data-bs-toggle="collapse"
+                               aria-expanded="false"
+                               aria-controls="submenuRelieve">
+
+                                <i class="fas fa-chevron-down"></i>
+
+                            </a>
+                        </div>
+
+                        <div class="collapse ps-4" id="submenuRelieve">
+
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" id="elevacionCheck"
+                                       onchange="mostrarTopografia('elevacion', this.checked)">
+                                <span>Elevación</span>
+                            </label>
+
+                            <label class="dropdown-item d-flex align-items-center gap-2">
+                                <input type="checkbox" id="pendienteCheck"
+                                       onchange="mostrarTopografia('pendiente', this.checked)">
+                                <span>Pendiente</span>
+                            </label>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PELIGROS -->
+                <div class="atlas-section">Peligros</div>
+
+                <!-- GEOLÓGICOS -->
+                <div class="nav-item dropdown">
+
+                    <a href="#"
+                       class="nav-link dropdown-toggle d-flex align-items-center atlas-group"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside">
+
+                        <i class="fas fa-mountain me-2"></i>
+                        <span>Geológicos</span>
+
+                    </a>
+
+                    <div class="dropdown-menu bg-transparent border-0 atlas-layers">
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="fallasCheck"
+                                   onchange="mostrarFallas(this.checked)">
+                            <span class="linea" style="border-top:3px solid #d32f2f;"></span>
+                            <span>Fallas</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="fracturasCheck"
+                                   onchange="mostrarFracturas(this.checked)">
+                            <span class="linea" style="border-top:2px dashed #8e24aa;"></span>
+                            <span>Fracturas</span>
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- HIDROMETEOROLÓGICOS -->
+                <div class="nav-item dropdown">
+
+                    <a href="#"
+                       class="nav-link dropdown-toggle d-flex align-items-center atlas-group"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside">
+
+                        <i class="fas fa-cloud-rain me-2"></i>
+                        <span>Hidrometeorológicos</span>
+
+                    </a>
+
+                    <div class="dropdown-menu bg-transparent border-0 atlas-layers">
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_inundaciones" disabled>
+                            <span>Inundaciones</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_encharcamientos" disabled>
+                            <span>Encharcamientos</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_sequias" disabled>
+                            <span>Sequías</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_temperaturas" disabled>
+                            <span>Temperaturas extremas (heladas y ondas de calor)</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_granizo" disabled>
+                            <span>Granizadas y nevadas</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_tormentas" disabled>
+                            <span>Tormentas eléctricas</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_vientos" disabled>
+                            <span>Vientos fuertes</span>
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- QUÍMICO-TECNOLÓGICOS -->
+                <div class="nav-item dropdown">
+
+                    <a href="#"
+                       class="nav-link dropdown-toggle d-flex align-items-center atlas-group"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside">
+
+                        <i class="fas fa-fire me-2"></i>
+                        <span>Químico-tecnológicos</span>
+
+                    </a>
+
+                    <div class="dropdown-menu bg-transparent border-0 atlas-layers">
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_incendiosUrbanos" disabled>
+                            <span>Incendios urbanos</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_gasolineras" disabled>
+                            <span>Gasolineras y gaseras</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_ductos" disabled>
+                            <span>Ductos de gas</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_industrias" disabled>
+                            <span>Industrias peligrosas</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_transporteMP" disabled>
+                            <span>Rutas de materiales peligrosos</span>
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- SANITARIO-ECOLÓGICOS -->
+                <div class="nav-item dropdown">
+
+                    <a href="#"
+                       class="nav-link dropdown-toggle d-flex align-items-center atlas-group"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside">
+
+                        <i class="fas fa-leaf me-2"></i>
+                        <span>Sanitario-ecológicos</span>
+
+                    </a>
+
+                    <div class="dropdown-menu bg-transparent border-0 atlas-layers">
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_alacranismo" disabled>
+                            <span>Alacranismo</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_vectores" disabled>
+                            <span>Enfermedades por vector (dengue)</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_contaminacion" disabled>
+                            <span>Contaminación de aire y agua</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_descargas" disabled>
+                            <span>Descargas de aguas residuales</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_residuos" disabled>
+                            <span>Residuos peligrosos y tiraderos</span>
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- SOCIO-ORGANIZATIVOS -->
+                <div class="nav-item dropdown">
+
+                    <a href="#"
+                       class="nav-link dropdown-toggle d-flex align-items-center atlas-group"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside">
+
+                        <i class="fas fa-users me-2"></i>
+                        <span>Socio-organizativos</span>
+
+                    </a>
+
+                    <div class="dropdown-menu bg-transparent border-0 atlas-layers">
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_concentraciones" disabled>
+                            <span>Concentraciones masivas y eventos</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_accidentes" disabled>
+                            <span>Accidentes viales</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_serviciosVitales" disabled>
+                            <span>Interrupción de servicios vitales</span>
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- EXPOSICIÓN Y VULNERABILIDAD -->
+                <div class="atlas-section">Exposición y vulnerabilidad</div>
+
+                <!-- EXPOSICIÓN -->
+                <div class="nav-item dropdown">
+
+                    <a href="#"
+                       class="nav-link dropdown-toggle d-flex align-items-center atlas-group"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside">
+
+                        <i class="fas fa-building me-2"></i>
+                        <span>Exposición</span>
+
+                    </a>
+
+                    <div class="dropdown-menu bg-transparent border-0 atlas-layers">
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_densidad" disabled>
+                            <span>Densidad poblacional</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_escuelas" disabled>
+                            <span>Escuelas</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_guarderias" disabled>
+                            <span>Guarderías y asilos</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_infraCritica" disabled>
+                            <span>Infraestructura crítica (agua, energía)</span>
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- VULNERABILIDAD -->
+                <div class="nav-item dropdown">
+
+                    <a href="#"
+                       class="nav-link dropdown-toggle d-flex align-items-center atlas-group"
+                       data-bs-toggle="dropdown"
+                       data-bs-auto-close="outside">
+
+                        <i class="fas fa-house me-2"></i>
+                        <span>Vulnerabilidad</span>
+
+                    </a>
+
+                    <div class="dropdown-menu bg-transparent border-0 atlas-layers">
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_marginacion" disabled>
+                            <span>Índice de marginación</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_viviendas" disabled>
+                            <span>Viviendas vulnerables</span>
+                        </label>
+
+                        <label class="dropdown-item d-flex align-items-center gap-2">
+                            <input type="checkbox" id="pend_grupos" disabled>
+                            <span>Grupos vulnerables</span>
+                        </label>
+
+                    </div>
+                </div>
+
             </div>
         </nav>
     </div>
@@ -495,142 +946,284 @@
     <!-- ==========================================
          CONTENIDO PRINCIPAL
     ========================================== -->
+
     <div class="content">
 
         <nav class="navbar navbar-expand bg-secondary navbar-dark sticky-top px-4 py-0">
-            <a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
-                <h2 class="text-primary mb-0"><i class="fas fa-fire"></i></h2>
-            </a>
-            <a href="#" class="sidebar-toggler flex-shrink-0"><i class="fa fa-bars"></i></a>
 
-            <form class="d-none d-md-flex ms-4" onsubmit="return false;">
-                <input class="form-control bg-dark border-0" type="text" id="coordenadas" placeholder="Buscar coordenadas">
-            </form>
+            <a href="#"
+               class="sidebar-toggler flex-shrink-0"
+               aria-label="Abrir o cerrar menú">
+
+                <i class="fa fa-bars"></i>
+
+            </a>
 
             <div class="navbar-nav align-items-center ms-auto">
+
                 <div class="nav-item dropdown">
+
                     <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-                        <i class="fas fa-envelope me-2"></i><span class="d-none d-lg-inline-flex">Contacto</span>
+
+                        <i class="fas fa-envelope me-2"></i>
+                        <span class="d-none d-lg-inline-flex">Contacto</span>
+
                     </a>
+
                     <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+
                         <a href="contacto.html" class="dropdown-item">Contacto</a>
                         <a href="acerca.html" class="dropdown-item">Acerca de</a>
                         <a href="ayuda.html" class="dropdown-item">Ayuda</a>
+
                     </div>
                 </div>
             </div>
         </nav>
 
         <div class="container-fluid">
+
             <div class="row mx-0">
                 <div id="map"></div>
             </div>
-        </div>
 
+        </div>
     </div>
 </div>
 
 <!-- ==========================================
-     DEPENDENCIAS (solo lo necesario)
+     DEPENDENCIAS
 ========================================== -->
+
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- LEAFLET + PLUGINS -->
+<!-- LEAFLET -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<!-- Ajuste global de popups: evita que Leaflet desplace el mapa al abrir consultas -->
+
+<!-- CONFIGURACIÓN POPUPS -->
 <script>
 (function () {
+
     if (!window.L || !L.Popup) return;
+
     L.Popup.prototype.options.autoPan = false;
     L.Popup.prototype.options.keepInView = false;
     L.Popup.prototype.options.autoPanPadding = [12, 12];
     L.Popup.prototype.options.maxWidth = 300;
     L.Popup.prototype.options.maxHeight = 220;
+
 })();
 </script>
+
+<!-- PLUGINS LEAFLET -->
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-<!-- PENDIENTE: fijar versión de georaster (ej. https://unpkg.com/georaster@X.Y.Z) -->
+
 <script src="https://unpkg.com/georaster"></script>
+
 <script src="https://unpkg.com/georaster-layer-for-leaflet"></script>
 
-<!-- ARCHIVOS DEL VISOR CMMR -->
+<!-- ==========================================
+     ARCHIVOS DEL VISOR CMMR
+========================================== -->
+
+<!-- MAPA -->
 <script src="js/mapa.js"></script>
+
+<!-- COORDENADAS -->
 <script src="js/coordenadas.js"></script>
-<script src="js/servicios.js"></script>
+
+<!-- SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+    window.supabaseCMMR = window.supabase.createClient(
+        "https://quqpxsxwieqievqkccpn.supabase.co",
+        "sb_publishable_ClvmTbRa6ursKGP0tnYgpw_9V9fe-nB"
+    );
+
+    console.log(
+        "Supabase inicializado:",
+        !!window.supabaseCMMR
+    );
+</script>
+
+<!-- SERVICIOS: SOLO UNA CARGA -->
+<script src="js/servicios.js?v=3"></script>
+
+<!-- DEPENDENCIAS GEOGRÁFICAS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
+
 <script src="https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js"></script>
+
+<!-- INFORMACIÓN GEOGRÁFICA -->
 <script src="js/informacion_geografica.js?v=25"></script>
+
+<!-- RIESGOS -->
 <script src="js/quimico_tecnologicos.js?v=22"></script>
+
 <script src="js/hidrometeorologicos.js?v=1"></script>
+
+<!-- METEOROLOGÍA -->
 <script src="https://cdn.jsdelivr.net/npm/leaflet-velocity@2.1.4/dist/leaflet-velocity.min.js"></script>
+
 <script src="js/meteorologia.js?v=23"></script>
+
+<!-- GEOLÓGICOS -->
 <script src="js/geologicos.js?v=3"></script>
+
+<!-- HIDROGRAFÍA -->
 <script src="js/hidrografia.js?v=2"></script>
+
+<!-- FUENTES CARTOGRÁFICAS -->
 <script src="js/fuentes.js?v=2"></script>
 
 <!-- ==========================================
      FUNCIONES BÁSICAS DE LA INTERFAZ
-     (reemplazan a main.js de la plantilla)
 ========================================== -->
+
 <script>
-// Ocultar spinner al cargar
+
+// OCULTAR SPINNER
 window.addEventListener('load', function () {
-    document.getElementById('spinner').classList.remove('show');
-});
 
-// Mostrar / ocultar menú lateral
-document.querySelector('.sidebar-toggler').addEventListener('click', function (e) {
-    e.preventDefault();
-    document.querySelector('.sidebar').classList.toggle('open');
-    document.querySelector('.content').classList.toggle('open');
-});
+    var spinner = document.getElementById('spinner');
 
-// Red vial: la casilla general refleja el estado de las subcapas
-(function () {
-    var general = document.getElementById('redVialTodasCheck');
-    var subs = document.querySelectorAll('.vial-sub');
-    function actualizar() {
-        var marcadas = Array.prototype.filter.call(subs, function (c) { return c.checked; }).length;
-        general.checked = marcadas === subs.length;
-        general.indeterminate = marcadas > 0 && marcadas < subs.length;
+    if (spinner) {
+        spinner.classList.remove('show');
     }
-    subs.forEach(function (c) { c.addEventListener('change', actualizar); });
-    general.addEventListener('change', function () {
-        subs.forEach(function (c) { c.checked = general.checked; });
-        general.indeterminate = false;
+
+});
+
+// MENÚ LATERAL
+var botonMenu = document.querySelector('.sidebar-toggler');
+
+if (botonMenu) {
+
+    botonMenu.addEventListener('click', function (e) {
+
+        e.preventDefault();
+
+        document.querySelector('.sidebar').classList.toggle('open');
+
+        document.querySelector('.content').classList.toggle('open');
+
     });
+
+}
+
+// RED VIAL
+(function () {
+
+    var general = document.getElementById('redVialTodasCheck');
+
+    var subs = document.querySelectorAll('.vial-sub');
+
+    if (!general) return;
+
+    function actualizar() {
+
+        var marcadas = Array.from(subs).filter(function (c) {
+            return c.checked;
+        }).length;
+
+        general.checked = marcadas === subs.length;
+
+        general.indeterminate = marcadas > 0 && marcadas < subs.length;
+
+    }
+
+    subs.forEach(function (c) {
+
+        c.addEventListener('change', actualizar);
+
+    });
+
+    general.addEventListener('change', function () {
+
+        subs.forEach(function (c) {
+
+            c.checked = general.checked;
+
+            c.dispatchEvent(new Event('change', { bubbles: true }));
+
+        });
+
+        general.indeterminate = false;
+
+    });
+
 })();
 
-// Selección general y estado parcial de Hidrografía, Relieve y Estaciones.
+// GRUPOS DE CAPAS
 (function () {
+
     function vincularGrupo(idGeneral, idSubmenu) {
+
         var general = document.getElementById(idGeneral);
-        var subs = document.querySelectorAll('#' + idSubmenu + ' input[type="checkbox"]');
+
+        var subs = document.querySelectorAll(
+            '#' + idSubmenu + ' input[type="checkbox"]'
+        );
+
+        if (!general) return;
+
         function actualizar() {
-            var marcadas = Array.from(subs).filter(function (c) { return c.checked; }).length;
+
+            var marcadas = Array.from(subs).filter(function (c) {
+                return c.checked;
+            }).length;
+
             general.checked = marcadas === subs.length;
-            general.indeterminate = marcadas > 0 && marcadas < subs.length;
+
+            general.indeterminate =
+                marcadas > 0 && marcadas < subs.length;
+
         }
-        subs.forEach(function (c) { c.addEventListener('change', actualizar); });
-        general.addEventListener('change', function () {
-            var activo = general.checked;
-            subs.forEach(function (c) {
-                if (c.checked !== activo) {
-                    c.checked = activo;
-                    c.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-            });
-            actualizar();
+
+        subs.forEach(function (c) {
+
+            c.addEventListener('change', actualizar);
+
         });
+
+        general.addEventListener('change', function () {
+
+            var activo = general.checked;
+
+            subs.forEach(function (c) {
+
+                if (c.checked !== activo) {
+
+                    c.checked = activo;
+
+                    c.dispatchEvent(
+                        new Event('change', { bubbles: true })
+                    );
+
+                }
+
+            });
+
+            actualizar();
+
+        });
+
         actualizar();
-        window.addEventListener('load', actualizar);
+
     }
+
     vincularGrupo('hidrografiaTodasCheck', 'submenuHidrografia');
+
     vincularGrupo('relieveTodasCheck', 'submenuRelieve');
+
     vincularGrupo('estacionesTodasCheck', 'submenuEstaciones');
+
 })();
+
 </script>
 
 </body>

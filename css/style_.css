@@ -1,4 +1,3 @@
-
 /********** Template CSS **********/
 
 :root {
@@ -396,7 +395,6 @@
    CMMR - POPUP SERVICIOS DE EMERGENCIA
 ========================================== */
 
-/* Ventana principal */
 .popup-cmmr .leaflet-popup-content-wrapper {
     padding: 0 !important;
     border-radius: 10px !important;
@@ -405,24 +403,18 @@
     box-shadow: 0 5px 20px rgba(0,0,0,0.25);
 }
 
-/* Ancho del popup */
 .popup-cmmr .leaflet-popup-content {
     width: 600px !important;
     max-width: calc(100vw - 60px) !important;
     margin: 0 !important;
 }
 
-/* Contenedor */
 .popup-cmmr .popup-servicios {
     width: 100%;
     box-sizing: border-box;
     font-family: Arial, sans-serif;
     font-size: 13px;
 }
-
-/* ==========================================
-   ENCABEZADO DEL POPUP
-========================================== */
 
 .popup-cmmr .popup-encabezado {
     background: #174a78;
@@ -434,10 +426,6 @@
     line-height: 1.4;
 }
 
-/* ==========================================
-   CONTENIDO DEL POPUP
-========================================== */
-
 .popup-cmmr .popup-contenido {
     max-height: 300px;
     overflow-y: auto;
@@ -445,20 +433,14 @@
     box-sizing: border-box;
 }
 
-/* Filas */
 .popup-cmmr .popup-fila {
     padding: 8px;
     border-bottom: 1px solid #e5e7eb;
 }
 
-/* Filas alternadas */
 .popup-cmmr .popup-fila:nth-child(even) {
     background: #f3f6fa;
 }
-
-/* ==========================================
-   ETIQUETAS Y VALORES
-========================================== */
 
 .popup-cmmr .popup-etiqueta {
     display: block;
@@ -478,10 +460,6 @@
     overflow-wrap: anywhere;
 }
 
-/* ==========================================
-   BARRA DE DESPLAZAMIENTO DEL POPUP
-========================================== */
-
 .popup-cmmr .popup-contenido::-webkit-scrollbar {
     width: 6px;
 }
@@ -490,10 +468,6 @@
     background: #9ca3af;
     border-radius: 5px;
 }
-
-/* ==========================================
-   BOTÓN CERRAR POPUP
-========================================== */
 
 .popup-cmmr .leaflet-popup-close-button {
     color: #ffffff !important;
@@ -512,24 +486,6 @@
     stroke-width: 2px;
     stroke-opacity: 1;
 }
-
-/* ==========================================
-   MAPA DE CALOR
-========================================== */
-
-/*
-   Leaflet.heat utiliza Canvas.
-   No requiere reglas CSS adicionales.
-
-   Los parámetros de visualización
-   se configuran en servicios.js:
-
-   radius
-   blur
-   maxZoom
-   minOpacity
-   gradient
-*/
 
 /* ==========================================
    AJUSTES RESPONSIVOS DEL POPUP
@@ -564,82 +520,136 @@
 
 #tabla tbody tr,
 #tabla tbody td {
-  color: #ffffff;
-}
-
-/* TODAS LAS LETRAS EN COLOR BLANCO */
-* {
-    color: #ffffff !important;
-}
-
-/* =====================================
-   TEXTO GENERAL DEL DASHBOARD EN BLANCO
-===================================== */
-
-body,
-body p,
-body span,
-body div,
-body label,
-body small,
-body strong,
-body b,
-body i,
-body li,
-body a,
-body h1,
-body h2,
-body h3,
-body h4,
-body h5,
-body h6,
-body table,
-body thead,
-body tbody,
-body tr,
-body th,
-body td,
-body input,
-body select,
-body textarea,
-body option,
-body button,
-body .btn,
-body .form-control,
-body .form-select {
-    color: #ffffff !important;
-}
-
-/* Placeholder */
-body ::placeholder {
-    color: #ffffff !important;
-    opacity: 0.75;
-}
-
-/* =====================================
-   EXCLUIR LEAFLET
-   CONSERVAR COLORES ORIGINALES
-===================================== */
-
-.leaflet-container,
-.leaflet-container *,
-.leaflet-container *::before,
-.leaflet-container *::after {
-    color: revert !important;
-}
-
-/* No alterar textos ni controles del mapa */
-.leaflet-popup,
-.leaflet-popup-content-wrapper,
-.leaflet-popup-content,
-.leaflet-tooltip,
-.leaflet-control,
-.leaflet-control *,
-.leaflet-marker-icon,
-.leaflet-marker-shadow {
-    color: revert !important;
+    color: #ffffff;
 }
 
 /* ==========================================
-   FIN STYLE.CSS
+   COLORES DE TEXTO DEL DASHBOARD
 ========================================== */
+
+body {
+    color: #ffffff;
+    background-color: var(--dark);
+}
+
+/* Zonas oscuras principales */
+.sidebar,
+.sidebar .nav-link,
+.sidebar .dropdown-item,
+.content .navbar,
+.content .navbar .nav-link,
+.content .navbar .dropdown-item,
+main > h1,
+main > h2,
+main > h3,
+main > h4,
+main > h5,
+main > h6,
+main > p,
+main > .d-flex h1,
+main > .d-flex h4,
+main > .d-flex .text-muted,
+main > .row label {
+    color: #ffffff !important;
+}
+
+/* Selects en zonas oscuras */
+body select.form-select:not(.cmmr-card select):not(#map select),
+body select.form-select:not(.cmmr-card select):not(#map select) option {
+    background-color: var(--secondary) !important;
+    color: #ffffff !important;
+    border-color: #495057 !important;
+}
+
+/* Tarjetas claras (.cmmr-card) -> letras negras */
+.cmmr-card,
+.cmmr-card .card-body,
+.cmmr-card h1,
+.cmmr-card h2,
+.cmmr-card h3,
+.cmmr-card h4,
+.cmmr-card h5,
+.cmmr-card h6,
+.cmmr-card p,
+.cmmr-card label,
+.cmmr-card .small-help,
+.cmmr-card div:not(.alert):not(.btn):not(.badge),
+.cmmr-card span:not(.badge) {
+    color: #000000 !important;
+}
+
+.cmmr-card .form-control,
+.cmmr-card .form-select,
+.cmmr-card .form-select option,
+.cmmr-card textarea {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border-color: #cbd5df !important;
+}
+
+/* Tabla de estadísticas y alertas claras -> letras negras */
+.tabla-contenedor,
+.tabla-contenedor *,
+#tablaTS,
+#tablaTS th,
+#tablaTS td:not(.fuera-mes),
+#tablaTS thead th,
+#tablaTS .codigo,
+#tablaTS .descripcion,
+#tablaTS .numero,
+#estado.alert,
+#estado.alert * {
+    color: #000000 !important;
+}
+
+#tablaTS .fuera-mes {
+    color: #6c757d !important;
+}
+
+/* Botones y badges con fondo sólido -> letras blancas */
+.btn-primary,
+.btn-success,
+.badge {
+    color: #ffffff !important;
+}
+
+/* Mapas -> colores propios */
+#map,
+#mapaCaptura {
+    color: initial !important;
+}
+
+#map *,
+#mapaCaptura * {
+    color: #000000 !important;
+}
+
+#map .popup-cmmr .popup-encabezado,
+#map .popup-cmmr .leaflet-popup-close-button {
+    color: #ffffff !important;
+}
+
+#map .popup-cmmr .popup-etiqueta {
+    color: #174a78 !important;
+}
+
+#map .popup-cmmr .popup-valor {
+    color: #000000 !important;
+}
+
+/* Placeholders */
+body input:not(.cmmr-card input):not(#map input):not(#mapaCaptura input)::placeholder,
+body textarea:not(.cmmr-card textarea):not(#map textarea):not(#mapaCaptura textarea)::placeholder {
+    color: #ffffff !important;
+    opacity: .75;
+}
+
+.cmmr-card input::placeholder,
+.cmmr-card textarea::placeholder {
+    color: #495057 !important;
+    opacity: 1;
+}
+
+
+
+/* FIN STYLE.CSS */
