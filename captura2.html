@@ -267,16 +267,16 @@ Mi ubicación GPS
 <div class="col-12">
     <div class="card cmmr-card">
         <div class="card-body">
-            <label class="form-label" for="fotografias">
-                Fotografías del servicio
-            </label>
-            <input
-                type="file"
-                id="fotografias"
-                class="form-control"
-                accept="image/jpeg,image/png,image/webp"
-                multiple
-            >
+            <div class="form-label">Fotografías del servicio (máximo 5)</div>
+
+            <label class="form-label d-block" for="camara">Tomar foto con la cámara</label>
+            <input type="file" id="camara" class="form-control mb-2"
+                accept="image/*" capture="environment">
+
+            <label class="form-label d-block" for="fotografias">Elegir de la galería</label>
+            <input type="file" id="fotografias" class="form-control"
+                accept="image/*" multiple>
+
             <div id="vistaFotografias" class="d-flex flex-wrap gap-2 mt-3"></div>
         </div>
     </div>
@@ -326,7 +326,7 @@ Limpiar formulario
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
-<script src="js/captura.js?v=2"></script>
+<script src="js/captura.js?v=3"></script>
 
 <script src="js/main.js?v=2"></script>
 

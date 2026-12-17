@@ -686,48 +686,105 @@ const MAX_TAMANO_COMPRIMIDA = 3 * 1024 * 1024; // 3 MB por archivo en Storage
 const MAX_DIMENSION_FOTO = 1600;
 const CALIDAD_JPEG = 0.70;
 
-$('fotografias').addEventListener('change', function () {
+let fotosListas = [];          // fotos ya comprimidas, listas para subir
+let procesandoFotos = 0;
+let versionFotos = 0;
+let colaFotos = Promise.resolve();
+let servicioPendiente = null;  // servicio guardado al que le faltan fotos
 
-    const archivos = Array.from(this.files || []);
+function idUnico() {
+    // crypto.randomUUID no existe en celulares antiguos ni en páginas sin HTTPS
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+    }
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+}
+
+function pintarFotos() {
     const vista = $('vistaFotografias');
     vista.replaceChildren();
 
-    if (archivos.length > MAX_FOTOS) {
-        mostrar('Puedes adjuntar un máximo de 5 fotografías.', 'warning');
-        this.value = '';
-        return;
-    }
-
-    for (const archivo of archivos) {
-
-        if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type)) {
-            mostrar('Formato no válido. Utiliza JPG, PNG o WEBP.', 'warning');
-            this.value = '';
-            vista.replaceChildren();
-            return;
-        }
-
-        if (archivo.size > MAX_TAMANO_ORIGINAL) {
-            mostrar('Cada fotografía debe pesar como máximo 15 MB antes de comprimir.', 'warning');
-            this.value = '';
-            vista.replaceChildren();
-            return;
-        }
+    fotosListas.forEach((foto, indice) => {
+        const caja = document.createElement('div');
+        caja.className = 'text-center';
 
         const imagen = document.createElement('img');
-        const url = URL.createObjectURL(archivo);
-
-        imagen.src = url;
+        imagen.src = foto.vista;
         imagen.alt = 'Vista previa de fotografía';
-        imagen.style.width = '110px';
-        imagen.style.height = '90px';
-        imagen.style.objectFit = 'cover';
-        imagen.style.borderRadius = '8px';
-        imagen.onload = () => URL.revokeObjectURL(url);
+        imagen.style.cssText =
+            'display:block;width:110px;height:90px;object-fit:cover;border-radius:8px';
 
-        vista.appendChild(imagen);
+        const quitar = document.createElement('button');
+        quitar.type = 'button';
+        quitar.className = 'btn btn-link btn-sm text-danger';
+        quitar.textContent = 'Quitar';
+        quitar.addEventListener('click', () => {
+            URL.revokeObjectURL(foto.vista);
+            fotosListas.splice(indice, 1);
+            pintarFotos();
+        });
+
+        caja.append(imagen, quitar);
+        vista.appendChild(caja);
+    });
+}
+
+function limpiarFotos() {
+    versionFotos++;
+    fotosListas.forEach(foto => URL.revokeObjectURL(foto.vista));
+    fotosListas = [];
+    servicioPendiente = null;
+    $('fotografias').value = '';
+    $('camara').value = '';
+    pintarFotos();
+}
+
+async function agregarFotos(archivos, version) {
+    for (const archivo of archivos) {
+
+        if (version !== versionFotos) return;
+
+        if (fotosListas.length >= MAX_FOTOS) {
+            mostrar('Puedes adjuntar un máximo de 5 fotografías.', 'warning');
+            return;
+        }
+
+        try {
+            const blob = await comprimirFotografia(archivo);
+
+            if (version !== versionFotos) return;
+
+            if (blob.size > MAX_TAMANO_COMPRIMIDA) {
+                throw new Error('La fotografía comprimida supera 3 MB.');
+            }
+
+            fotosListas.push({ blob, vista: URL.createObjectURL(blob) });
+            pintarFotos();
+
+        } catch (error) {
+            mostrar(
+                `${error.message} (${archivo.name || 'sin nombre'}, ${archivo.type || 'tipo desconocido'})`,
+                'warning'
+            );
+        }
     }
-});
+}
+
+for (const id of ['fotografias', 'camara']) {
+    $(id).addEventListener('change', function () {
+        const archivos = Array.from(this.files || []);
+        const version = versionFotos;
+        const entrada = this;
+
+        procesandoFotos++;
+        colaFotos = colaFotos
+            .then(() => agregarFotos(archivos, version))
+            .finally(() => {
+                procesandoFotos--;
+                entrada.value = '';
+            });
+    });
+}
 
 /* Comprime y convierte cada imagen a JPEG antes de enviarla a Storage. */
 async function comprimirFotografia(archivo) {
@@ -788,36 +845,26 @@ async function comprimirFotografia(archivo) {
 /* Sube las fotografías comprimidas a Supabase Storage. */
 async function subirFotografias(objectId, userId) {
 
-    const archivos = Array.from($('fotografias').files || []);
     const rutas = [];
 
-    for (const archivo of archivos) {
+    for (const foto of fotosListas) {
 
-        const comprimida = await comprimirFotografia(archivo);
+        if (!foto.ruta) {
+            const nombre = `${userId}/${objectId}/${idUnico()}.jpg`;
 
-        if (comprimida.size > MAX_TAMANO_COMPRIMIDA) {
-            throw new Error(
-                `La fotografía comprimida sigue superando 3 MB. Reduce su resolución o selecciona otra imagen.`
-            );
+            const { data, error } = await cliente.storage
+                .from(BUCKET_FOTOS)
+                .upload(nombre, foto.blob, {
+                    contentType: 'image/jpeg',
+                    upsert: false
+                });
+
+            if (error) throw new Error('Al subir la foto: ' + error.message);
+
+            foto.ruta = data.path;
         }
 
-        const nombre = `${userId}/${objectId}/${crypto.randomUUID()}.jpg`;
-
-        const { data, error } = await cliente.storage
-            .from(BUCKET_FOTOS)
-            .upload(nombre, comprimida, {
-                contentType: 'image/jpeg',
-                upsert: false
-            });
-
-        if (error) throw error;
-
-        rutas.push(data.path);
-
-        console.info(
-            `Fotografía: ${(archivo.size / 1024).toFixed(0)} KB → ` +
-            `${(comprimida.size / 1024).toFixed(0)} KB`
-        );
+        rutas.push(foto.ruta);
     }
 
     return rutas;
@@ -898,6 +945,11 @@ $('formServicio').addEventListener('submit',async e => {
 
     /* CONSTRUIR REGISTRO */
 
+    if (procesandoFotos > 0) {
+        mostrar('Espera un momento: las fotografías se están procesando.','warning');
+        return;
+    }
+
     const registro = {
         x:lng,
         y:lat
@@ -942,7 +994,7 @@ $('formServicio').addEventListener('submit',async e => {
         estacionPerfil: perfilActual.estacion,
         estacionRegistro: registro.NO_ESTACION,
         bucket: BUCKET_FOTOS,
-        fotografiasSeleccionadas: ($('fotografias').files || []).length
+        fotografiasSeleccionadas: fotosListas.length
     });
 
     $('guardar').disabled = true;
@@ -952,23 +1004,32 @@ $('formServicio').addEventListener('submit',async e => {
         // PostgreSQL administra OBJECTID y geom.
         // No se envían manualmente en el INSERT.
 
-        const { data: servicio, error } = await cliente
-            .from(TABLA)
-            .insert(registro)
-            .select('OBJECTID')
-            .single();
+        // Si falló la subida de fotos, se reintenta sin duplicar el servicio.
+        let servicio = servicioPendiente;
 
-        if (error) {
-            console.error('Error INSERT servicios:', {
-                code: error.code,
-                message: error.message,
-                details: error.details,
-                hint: error.hint,
-                usuarioId: user.id,
-                perfil: perfilActual,
-                registroNO_ESTACION: registro.NO_ESTACION
-            });
-            throw error;
+        if (!servicio) {
+
+            const { data, error } = await cliente
+                .from(TABLA)
+                .insert(registro)
+                .select('OBJECTID')
+                .single();
+
+            if (error) {
+                console.error('Error INSERT servicios:', {
+                    code: error.code,
+                    message: error.message,
+                    details: error.details,
+                    hint: error.hint,
+                    usuarioId: user.id,
+                    perfil: perfilActual,
+                    registroNO_ESTACION: registro.NO_ESTACION
+                });
+                throw error;
+            }
+
+            servicio = data;
+            servicioPendiente = data;
         }
 
         // Las imágenes se comprimen en el navegador y se suben a Storage.
@@ -979,12 +1040,20 @@ $('formServicio').addEventListener('submit',async e => {
 
         // Guardar únicamente las rutas en la columna JSONB FOTOGRAFIAS.
         if (rutasFotografias.length > 0) {
-            const { error: errorFotos } = await cliente
+            const { data: actualizados, error: errorFotos } = await cliente
                 .from(TABLA)
                 .update({ FOTOGRAFIAS: rutasFotografias })
-                .eq('OBJECTID', servicio.OBJECTID);
+                .eq('OBJECTID', servicio.OBJECTID)
+                .select('OBJECTID');
 
             if (errorFotos) throw errorFotos;
+
+            // Sin política UPDATE, RLS no marca error: solo no cambia nada.
+            if (!actualizados || !actualizados.length) {
+                throw new Error(
+                    'Las fotos se subieron, pero no se ligaron al servicio. Revisa la política UPDATE de la tabla servicios.'
+                );
+            }
         }
 
         mostrar(
@@ -996,9 +1065,8 @@ $('formServicio').addEventListener('submit',async e => {
 
         $('formServicio').reset();
 
+        limpiarFotos();
         $('FECHA').value = fechaLocal();
-        $('fotografias').value = '';
-        $('vistaFotografias').replaceChildren();
 
         fijarCoordenadas(24.0277,-104.6532,true);
 
@@ -1009,6 +1077,16 @@ $('formServicio').addEventListener('submit',async e => {
 
         const mensaje = error.message || 'Error desconocido';
         const esRLS = /row-level security|violates row-level/i.test(mensaje);
+
+        if (servicioPendiente) {
+            mostrar(
+                `El servicio ${servicioPendiente.OBJECTID} YA se guardó, pero faltan las fotografías. ` +
+                'Toca "Guardar servicio" para reintentar solo las fotos. Detalle: ' + mensaje,
+                'warning'
+            );
+            console.error(error);
+            return;
+        }
 
         mostrar(
             esRLS
@@ -1034,8 +1112,7 @@ $('formServicio').addEventListener('reset',() => {
     setTimeout(() => {
 
         $('FECHA').value = fechaLocal();
-        $('fotografias').value = '';
-        $('vistaFotografias').replaceChildren();
+        limpiarFotos();
 
         fijarCoordenadas(24.0277,-104.6532,true);
 
