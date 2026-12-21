@@ -502,6 +502,7 @@ try {
 
 if (cliente) cargarCatalogoTS();
 
+
 /* =====================================
    CONTROL DE ESTACIONES Y SESIÓN
 ===================================== */
@@ -520,10 +521,31 @@ function aplicarEstacion() {
         perfilActual.rol === 'ADMIN' &&
         perfilActual.estacion === 'CMMR';
 
-    selector.disabled = !esAdmin;
+    const esOperativo =
+        perfilActual.rol === 'OPERATIVO';
 
-    if (!esAdmin) {
+    // ADMIN y OPERATIVO pueden seleccionar ECO 1–5
+    selector.disabled = !(esAdmin || esOperativo);
+
+    if (esAdmin || esOperativo) {
+
+        // Conservar la selección si sigue siendo válida
+        const estaciones = [
+            'ECO 1',
+            'ECO 2',
+            'ECO 3',
+            'ECO 4',
+            'ECO 5'
+        ];
+
+        if (!estaciones.includes(selector.value)) {
+            selector.value = estaciones[0];
+        }
+
+    } else {
+
         selector.value = perfilActual.estacion;
+        selector.disabled = true;
     }
 }
 
@@ -535,7 +557,8 @@ async function actualizarSesion() {
 
     $('guardar').disabled = true;
 
-    const {data:{session},error} = await cliente.auth.getSession();
+    const { data: { session }, error } =
+        await cliente.auth.getSession();
 
     if (version !== sesionVersion) return;
 
@@ -550,11 +573,12 @@ async function actualizarSesion() {
         return;
     }
 
-    const {data:perfil,error:perfilError} = await cliente
-        .from('usuarios_cmmr')
-        .select('usuario,estacion,rol,activo')
-        .eq('usuario_id',session.user.id)
-        .maybeSingle();
+    const { data: perfil, error: perfilError } =
+        await cliente
+            .from('usuarios_cmmr')
+            .select('usuario,estacion,rol,activo')
+            .eq('usuario_id', session.user.id)
+            .maybeSingle();
 
     if (version !== sesionVersion) return;
 
@@ -573,10 +597,11 @@ async function actualizarSesion() {
     aplicarEstacion();
 
     $('sesionEstado').textContent =
-        `Sesión iniciada: ${perfil.usuario}`;
+        `Sesión iniciada: ${perfil.estacion}`;
 
     $('guardar').disabled = false;
 }
+
 
 /* =====================================
    INICIAR SESIÓN
