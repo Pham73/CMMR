@@ -562,6 +562,131 @@
     padding-bottom: .2rem;
 }
 
+.sidebar {
+overflow-y: auto;
+}
+
+.sidebar .atlas-section {
+font-family: 'Roboto', sans-serif;
+font-size: .70rem;
+font-weight: 700;
+text-transform: uppercase;
+letter-spacing: .08em;
+line-height: 1;
+color: #fff;
+opacity: .6;
+padding: 1rem 1rem .35rem;
+}
+
+.sidebar .navbar-nav .nav-link {
+font-family: 'Open Sans', sans-serif;
+font-size: .95rem;
+font-weight: 600;
+line-height: 1.3;
+white-space: normal;
+}
+
+.sidebar .atlas-group span {
+flex: 1;
+min-width: 0;
+overflow-wrap: anywhere;
+}
+
+.sidebar .navbar-nav .nav-link i {
+width: 1.25rem;
+text-align: center;
+font-size: .95rem;
+}
+
+.sidebar .atlas-layers .dropdown-item,
+.sidebar .atlas-layers .dropdown-item label {
+font-family: 'Open Sans', sans-serif;
+font-size: .85rem;
+font-weight: 400;
+line-height: 1.35;
+white-space: normal;
+}
+
+.sidebar .atlas-layers .dropdown-item {
+padding: .3rem .5rem .3rem 1.2rem;
+}
+
+.sidebar #submenuRedVial .dropdown-item,
+.sidebar #submenuHidrografia .dropdown-item,
+.sidebar #submenuRelieve .dropdown-item,
+.sidebar #submenuEstaciones .dropdown-item {
+font-size: .80rem;
+padding-top: .2rem;
+padding-bottom: .2rem;
+}
+
+.sidebar .atlas-layers input {
+flex-shrink: 0;
+}
+
+.sidebar .atlas-layers label:has(input:disabled) {
+opacity: .5;
+cursor: default;
+}
+
+.sidebar .linea {
+width: 18px;
+flex-shrink: 0;
+}
+
+/* FOTOGRAFÍAS DEL POPUP: MINIATURAS DEL MISMO TAMAÑO */
+.popup-cmmr .galeria-fotografias {
+display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 6px;
+margin-top: 6px;
+}
+
+.popup-cmmr .enlace-fotografia {
+display: block;
+width: 100%;
+aspect-ratio: 1 / 1;
+margin: 0;
+overflow: hidden;
+border-radius: 4px;
+}
+
+.popup-cmmr .imagen-servicio {
+display: block;
+width: 100% !important;
+height: 100% !important;
+max-width: none !important;
+max-height: none !important;
+margin: 0 !important;
+object-fit: cover;
+}
+
+/* POPUP: UNA SOLA BARRA DE DESPLAZAMIENTO */
+.popup-cmmr .popup-servicios,
+.popup-cmmr .popup-contenido,
+.popup-cmmr .popup-fotografias,
+.popup-cmmr .galeria-fotografias {
+height: auto !important;
+max-height: none !important;
+overflow: visible !important;
+}
+
+.popup-cmmr .leaflet-popup-content-wrapper {
+max-height: none !important;
+overflow: hidden !important;
+}
+
+.popup-cmmr .leaflet-popup-content {
+max-height: 320px !important;
+overflow-x: hidden !important;
+overflow-y: auto !important;
+}
+
+h2.h5 {
+    color: #000000;
+}
+
+
 /* ==========================================
    FIN STYLE.CSS
 ========================================== */
