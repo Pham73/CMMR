@@ -870,100 +870,114 @@ async function subirFotografias(objectId, userId) {
     return rutas;
 }
 
+
 /* =====================================
    GUARDAR SERVICIO
 ===================================== */
 
-$('formServicio').addEventListener('submit',async e => {
+$('formServicio').addEventListener('submit', async e => {
 
     e.preventDefault();
 
     if (!cliente) return;
 
-    const {data:{user},error:authError} =
+    const { data: { user }, error: authError } =
         await cliente.auth.getUser();
 
     if (authError || !user || !perfilActual) {
         mostrar(
-            'Inicia sesión con un usuario autorizado antes de guardar',
+            'Inicia sesión con un usuario autorizado antes de guardar.',
             'warning'
         );
         return;
     }
 
-    aplicarEstacion();
+    if (!perfilActual.activo) {
+        mostrar('El usuario no está autorizado o se encuentra inactivo.', 'danger');
+        return;
+    }
 
     if (!catalogoListo) {
-        mostrar('El catálogo TS no está disponible.','warning');
+        mostrar('El catálogo TS no está disponible.', 'warning');
         return;
     }
 
     if (!$('formServicio').reportValidity()) return;
 
+    // VALIDAR ESTACIÓN SELECCIONADA
+    const estacionSeleccionada = $('NO_ESTACION').value;
+
+    const estacionesPermitidas = [
+        'ECO 1',
+        'ECO 2',
+        'ECO 3',
+        'ECO 4',
+        'ECO 5'
+    ];
+
+    if (!estacionesPermitidas.includes(estacionSeleccionada)) {
+        mostrar('Selecciona una estación ECO válida.', 'warning');
+        return;
+    }
+
+    // VALIDAR CATÁLOGO TS
     const tipoSeleccionado = obtenerTSSeleccionado();
 
-    if (!tipoSeleccionado ||
-        tipoSeleccionado.zona !== $('ZONA').value) {
-
+    if (
+        !tipoSeleccionado ||
+        tipoSeleccionado.zona !== $('ZONA').value
+    ) {
         mostrar(
             'Selecciona un TS válido para la zona y prioridad.',
             'warning'
         );
-
         return;
     }
 
-    if (perfilActual.rol !== 'ADMIN' &&
-        $('NO_ESTACION').value !== perfilActual.estacion) {
-
-        mostrar(
-            `La estación del formulario (${ $('NO_ESTACION').value || 'sin valor' }) no coincide con el perfil (${perfilActual.estacion}). Cierra sesión y vuelve a ingresar.`,
-            'danger'
-        );
-        console.error('Diferencia de estación:', {
-            usuario: user.id,
-            rol: perfilActual.rol,
-            estacionPerfil: perfilActual.estacion,
-            estacionFormulario: $('NO_ESTACION').value
-        });
-        return;
-    }
-
+    // VALIDAR COORDENADAS
     const lat = Number($('y').value);
     const lng = Number($('x').value);
 
-    if ($('x').value==='' ||
-        $('y').value==='' ||
+    if (
+        $('x').value === '' ||
+        $('y').value === '' ||
         !Number.isFinite(lat) ||
         !Number.isFinite(lng) ||
-        Math.abs(lat)>90 ||
-        Math.abs(lng)>180) {
-
-        mostrar('Coordenadas inválidas','danger');
+        Math.abs(lat) > 90 ||
+        Math.abs(lng) > 180
+    ) {
+        mostrar('Coordenadas inválidas.', 'danger');
         return;
     }
 
-    /* CONSTRUIR REGISTRO */
-
+    // VALIDAR FOTOGRAFÍAS
     if (procesandoFotos > 0) {
-        mostrar('Espera un momento: las fotografías se están procesando.','warning');
+        mostrar(
+            'Espera un momento: las fotografías se están procesando.',
+            'warning'
+        );
         return;
     }
 
+    // CONSTRUIR REGISTRO
     const registro = {
-        x:lng,
-        y:lat
+        x: lng,
+        y: lat,
+        NO_ESTACION: estacionSeleccionada
     };
 
     for (const [nombre] of campos) {
 
-        if (nombre === 'ZONA' || nombre.startsWith('TS_P')) {
+        if (
+            nombre === 'ZONA' ||
+            nombre === 'NO_ESTACION' ||
+            nombre.startsWith('TS_P')
+        ) {
             continue;
         }
 
         let valor;
 
-        /* PROCESAR SELECCIÓN MÚLTIPLE */
         if ($(nombre).multiple) {
 
             valor = Array.from($(nombre).selectedOptions)
@@ -982,12 +996,6 @@ $('formServicio').addEventListener('submit',async e => {
 
     registro.TS = tipoSeleccionado.ts;
 
-    if (perfilActual.rol !== 'ADMIN') {
-        // Se usa literalmente la estación del perfil Supabase para que
-        // coincida con usuarios_cmmr.estacion en la política RLS.
-        registro.NO_ESTACION = perfilActual.estacion;
-    }
-
     console.info('Validación previa de captura:', {
         usuarioId: user.id,
         rol: perfilActual.rol,
@@ -1001,10 +1009,7 @@ $('formServicio').addEventListener('submit',async e => {
 
     try {
 
-        // PostgreSQL administra OBJECTID y geom.
-        // No se envían manualmente en el INSERT.
-
-        // Si falló la subida de fotos, se reintenta sin duplicar el servicio.
+        // INSERTAR SERVICIO
         let servicio = servicioPendiente;
 
         if (!servicio) {
@@ -1025,6 +1030,7 @@ $('formServicio').addEventListener('submit',async e => {
                     perfil: perfilActual,
                     registroNO_ESTACION: registro.NO_ESTACION
                 });
+
                 throw error;
             }
 
@@ -1032,30 +1038,34 @@ $('formServicio').addEventListener('submit',async e => {
             servicioPendiente = data;
         }
 
-        // Las imágenes se comprimen en el navegador y se suben a Storage.
+        // SUBIR FOTOGRAFÍAS
         const rutasFotografias = await subirFotografias(
             servicio.OBJECTID,
             user.id
         );
 
-        // Guardar únicamente las rutas en la columna JSONB FOTOGRAFIAS.
+        // ACTUALIZAR FOTOGRAFÍAS EN SERVICIOS
         if (rutasFotografias.length > 0) {
-            const { data: actualizados, error: errorFotos } = await cliente
-                .from(TABLA)
-                .update({ FOTOGRAFIAS: rutasFotografias })
-                .eq('OBJECTID', servicio.OBJECTID)
-                .select('OBJECTID');
+
+            const { data: actualizados, error: errorFotos } =
+                await cliente
+                    .from(TABLA)
+                    .update({
+                        FOTOGRAFIAS: rutasFotografias
+                    })
+                    .eq('OBJECTID', servicio.OBJECTID)
+                    .select('OBJECTID');
 
             if (errorFotos) throw errorFotos;
 
-            // Sin política UPDATE, RLS no marca error: solo no cambia nada.
             if (!actualizados || !actualizados.length) {
                 throw new Error(
-                    'Las fotos se subieron, pero no se ligaron al servicio. Revisa la política UPDATE de la tabla servicios.'
+                    'Las fotografías se subieron, pero no se ligaron al servicio. Revisa la política UPDATE de servicios.'
                 );
             }
         }
 
+        // CONFIRMAR REGISTRO
         mostrar(
             rutasFotografias.length
                 ? `Servicio registrado correctamente. Fotografías cargadas: ${rutasFotografias.length}.`
@@ -1063,41 +1073,49 @@ $('formServicio').addEventListener('submit',async e => {
             'success'
         );
 
+        // LIMPIAR FORMULARIO
+        servicioPendiente = null;
+
         $('formServicio').reset();
 
         limpiarFotos();
+
         $('FECHA').value = fechaLocal();
 
-        fijarCoordenadas(24.0277,-104.6532,true);
+        fijarCoordenadas(24.0277, -104.6532, true);
 
         aplicarEstacion();
-        actualizarOpcionesTS();
-		
-		// REGRESAR AL INICIO DE LA PÁGINA
-		window.scrollTo({
-			top: 0,
-			left: 0,
-			behavior: 'smooth'
-		});
 
-    } catch(error) {
+        actualizarOpcionesTS();
+
+        // REGRESAR AL INICIO
+        window.scrollTo({
+            top: 0,
+            left: 0,
+            behavior: 'smooth'
+        });
+
+    } catch (error) {
 
         const mensaje = error.message || 'Error desconocido';
-        const esRLS = /row-level security|violates row-level/i.test(mensaje);
+
+        const esRLS =
+            /row-level security|violates row-level/i.test(mensaje);
 
         if (servicioPendiente) {
+
             mostrar(
-                `El servicio ${servicioPendiente.OBJECTID} YA se guardó, pero faltan las fotografías. ` +
-                'Toca "Guardar servicio" para reintentar solo las fotos. Detalle: ' + mensaje,
+                `El servicio ${servicioPendiente.OBJECTID} YA se guardó, pero faltan las fotografías. Toca "Guardar servicio" para reintentar solo las fotos. Detalle: ${mensaje}`,
                 'warning'
             );
+
             console.error(error);
             return;
         }
 
         mostrar(
             esRLS
-                ? 'Supabase rechazó el registro por RLS. Verifica que usuarios_cmmr.usuario_id coincida con el usuario autenticado, que el perfil esté activo y que usuarios_cmmr.estacion coincida exactamente con NO_ESTACION. También revisa si existe una política RLS RESTRICTIVE.'
+                ? 'Supabase rechazó el registro por RLS. Verifica las políticas INSERT y UPDATE, el usuario autenticado y los permisos de Storage.'
                 : 'No se pudo guardar: ' + mensaje,
             'danger'
         );
@@ -1107,8 +1125,12 @@ $('formServicio').addEventListener('submit',async e => {
     } finally {
 
         await actualizarSesion();
+
+        $('guardar').disabled = false;
     }
+
 });
+
 
 /* =====================================
    LIMPIAR FORMULARIO
