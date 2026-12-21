@@ -1072,6 +1072,13 @@ $('formServicio').addEventListener('submit',async e => {
 
         aplicarEstacion();
         actualizarOpcionesTS();
+		
+		// REGRESAR AL INICIO DE LA PÁGINA
+		window.scrollTo({
+			top: 0,
+			left: 0,
+			behavior: 'smooth'
+		});
 
     } catch(error) {
 
@@ -1107,18 +1114,26 @@ $('formServicio').addEventListener('submit',async e => {
    LIMPIAR FORMULARIO
 ===================================== */
 
-$('formServicio').addEventListener('reset',() => {
+$('formServicio').addEventListener('reset', () => {
 
     setTimeout(() => {
 
         $('FECHA').value = fechaLocal();
         limpiarFotos();
 
-        fijarCoordenadas(24.0277,-104.6532,true);
+        fijarCoordenadas(24.0277, -104.6532, true);
 
         aplicarEstacion();
 
         actualizarOpcionesTS();
 
-    },0);
+        // REGRESAR AL INICIO DE LA PÁGINA
+        window.scrollTo({
+            top: 0,
+            left: 0,
+            behavior: 'smooth'
+        });
+
+    }, 0);
+
 });
