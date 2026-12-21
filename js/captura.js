@@ -573,7 +573,7 @@ async function actualizarSesion() {
     aplicarEstacion();
 
     $('sesionEstado').textContent =
-        `Sesión iniciada: ${perfil.usuario} · ${perfil.estacion} (${perfil.rol})`;
+        `Sesión iniciada: ${perfil.usuario}`;
 
     $('guardar').disabled = false;
 }
