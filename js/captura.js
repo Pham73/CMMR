@@ -484,6 +484,76 @@ function mostrar(mensaje,tipo='info') {
 }
 
 /* =====================================
+   VENTANA DE AVISO DE GUARDADO
+===================================== */
+
+function mostrarAvisoGuardado(objectId) {
+
+    const folio = String(objectId ?? '');
+
+    const modalEl = $('modalGuardadoExito');
+    if (modalEl && window.bootstrap?.Modal) {
+        const folioEl = $('folioGuardado');
+        if (folioEl) folioEl.textContent = folio;
+
+        window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        return;
+    }
+
+    document.getElementById('aviso-guardado-overlay')?.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'aviso-guardado-overlay';
+    overlay.className = 'aviso-guardado-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+
+    const caja = document.createElement('div');
+    caja.className = 'aviso-guardado-caja';
+
+    const titulo = document.createElement('h5');
+    titulo.className = 'aviso-guardado-titulo';
+    titulo.textContent = 'Servicio guardado correctamente';
+
+    const texto = document.createElement('p');
+    texto.className = 'aviso-guardado-texto';
+    texto.textContent = 'Folio asignado:';
+
+    const folioBox = document.createElement('div');
+    folioBox.className = 'aviso-guardado-folio';
+    folioBox.textContent = folio;
+
+    const acciones = document.createElement('div');
+    acciones.className = 'aviso-guardado-acciones';
+
+    const cerrar = () => {
+        document.removeEventListener('keydown', onKeyDown);
+        overlay.remove();
+    };
+
+    const btnAceptar = document.createElement('button');
+    btnAceptar.type = 'button';
+    btnAceptar.className = 'aviso-guardado-btn';
+    btnAceptar.textContent = 'Aceptar';
+    btnAceptar.addEventListener('click', cerrar);
+
+    function onKeyDown(ev) {
+        if (ev.key === 'Escape') cerrar();
+    }
+    document.addEventListener('keydown', onKeyDown);
+
+    overlay.addEventListener('click', ev => {
+        if (ev.target === overlay) cerrar();
+    });
+
+    acciones.append(btnAceptar);
+    caja.append(titulo, texto, folioBox, acciones);
+    overlay.appendChild(caja);
+    document.body.appendChild(overlay);
+    btnAceptar.focus();
+}
+
+/* =====================================
    CONEXIÓN SUPABASE
 ===================================== */
 
@@ -491,8 +561,20 @@ try {
 
     cliente = window.supabase.createClient(
         SUPABASE_URL,
-        SUPABASE_PUBLIC_KEY
+        SUPABASE_PUBLIC_KEY,
+        {
+            auth: {
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true,
+                storage: window.localStorage,
+                storageKey: 'cmmr-auth'
+            }
+        }
     );
+
+    // Compartir referencia del cliente en esta página
+    window.supabaseCMMR = cliente;
 
 } catch(e) {
 
@@ -1092,11 +1174,11 @@ $('formServicio').addEventListener('submit', async e => {
 
         // CONFIRMAR REGISTRO
         mostrar(
-            rutasFotografias.length
-                ? `Servicio registrado correctamente. Fotografías cargadas: ${rutasFotografias.length}.`
-                : 'Servicio registrado correctamente.',
+            `Servicio registrado correctamente (OBJECTID: ${servicio.OBJECTID}).`,
             'success'
         );
+
+        mostrarAvisoGuardado(servicio.OBJECTID);
 
         // LIMPIAR FORMULARIO
         servicioPendiente = null;
