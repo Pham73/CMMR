@@ -129,6 +129,30 @@
             min-width: 23px;
         }
 
+        /* Detalle de servicios */
+        #tablaDetalle {
+            font-size: 12px;
+            white-space: nowrap;
+            margin-bottom: 0;
+        }
+
+        #tablaDetalle thead th {
+            background: #e9edf2;
+            color: #20252a;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        #tablaDetalle .detalle-descripcion {
+            min-width: 260px;
+            white-space: normal;
+        }
+
+        .detalle-contenedor {
+            max-height: 55vh;
+        }
+
         /* ==========================================
            IMPRESIÓN
         ========================================== */
@@ -447,6 +471,79 @@
 
             </p>
 
+            <!-- Detalle individual y exportación por fechas -->
+            <section class="mt-4 mb-4 p-3 border rounded bg-secondary no-imprimir"
+                     aria-labelledby="tituloDetalle">
+                <h4 id="tituloDetalle" class="mb-2">
+                    <i class="fa fa-list me-2"></i>Registro de servicios
+                </h4>
+                <p class="small mb-3">
+                    Consulta independiente de las estadísticas. Ambas fechas se incluyen.
+                </p>
+
+                <form id="formDetalle" class="row g-3 align-items-end mb-3">
+                    <div class="col-sm-6 col-lg-3">
+                        <label class="form-label" for="fechaInicioDetalle">Fecha inicial</label>
+                        <input type="date" class="form-control" id="fechaInicioDetalle" required>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <label class="form-label" for="fechaFinDetalle">Fecha final</label>
+                        <input type="date" class="form-control" id="fechaFinDetalle" required>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <label class="form-label" for="estacionDetalle">Estación</label>
+                        <select class="form-select" id="estacionDetalle">
+                            <option value="">Todas las estaciones</option>
+                            <option value="ECO 1">ECO 1</option>
+                            <option value="ECO 2">ECO 2</option>
+                            <option value="ECO 3">ECO 3</option>
+                            <option value="ECO 4">ECO 4</option>
+                            <option value="ECO 5">ECO 5</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <label class="form-label" for="zonaDetalle">Zona</label>
+                        <select class="form-select" id="zonaDetalle">
+                            <option value="">Todas las zonas</option>
+                            <option value="URBANA">URBANA</option>
+                            <option value="RURAL">RURAL</option>
+                        </select>
+                    </div>
+                    <div class="col-12 d-flex flex-wrap gap-2">
+                        <button type="submit" id="consultarDetalle" class="btn btn-primary">
+                            <i class="fa fa-search me-1"></i>Consultar servicios
+                        </button>
+                        <button type="button" id="descargarDetalle" class="btn btn-success" disabled>
+                            <i class="fa fa-file-csv me-1"></i>Descargar CSV
+                        </button>
+                    </div>
+                </form>
+
+                <div id="estadoDetalle" class="alert alert-secondary" role="status"
+                     aria-live="polite">Selecciona las fechas y consulta los servicios.</div>
+
+                <div class="tabla-contenedor detalle-contenedor">
+                    <table id="tablaDetalle" class="table table-sm table-bordered table-striped table-hover text-dark align-middle">
+                        <caption class="visually-hidden">Servicios de emergencia en el periodo seleccionado</caption>
+                        <thead id="cabeceraDetalle"></thead>
+                        <tbody id="cuerpoDetalle"></tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+                    <span id="paginaDetalle" class="small" aria-live="polite">Sin registros consultados</span>
+                    <div class="d-flex gap-2">
+                        <button type="button" id="anteriorDetalle" class="btn btn-sm btn-outline-primary" disabled>
+                            <i class="fa fa-chevron-left me-1"></i>Anterior
+                        </button>
+                        <button type="button" id="siguienteDetalle" class="btn btn-sm btn-outline-primary" disabled>
+                            Siguiente<i class="fa fa-chevron-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+                <p class="small mt-2 mb-0">El CSV incluye todos los registros consultados, no solo la página visible.</p>
+            </section>
+
         </main>
 
     </div>
@@ -465,7 +562,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
 <!-- Estadísticas CMMR -->
-<script src="js/estadisticas.js?v=12"></script>
+<script src="js/estadisticas.js?v=13"></script>
 
 <!-- Plantilla -->
 <script src="js/main.js"></script>

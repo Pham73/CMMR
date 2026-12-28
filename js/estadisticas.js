@@ -582,3 +582,212 @@ document.addEventListener('DOMContentLoaded', () => {
     actualizarEstadisticas();
 
 });
+
+// ======================================================
+// 17. REGISTRO INDIVIDUAL DE SERVICIOS Y DESCARGA CSV
+// Consulta independiente del resumen mensual/anual.
+// ======================================================
+const CAMPOS_DETALLE = [
+    ['OBJECTID', 'ID'],
+    ['FECHA', 'Fecha'],
+    ['NO_ESTACION', 'Estación'],
+    ['TS', 'TS'],
+    ['tipo_servicio', 'Tipo de servicio'],
+    ['prioridad_servicio', 'Prioridad'],
+    ['zona_servicio', 'Zona'],
+    ['SUBCOMANDANTE', 'Subcomandante'],
+    ['HORA_SALIDA_UNIDAD', 'Hora salida'],
+    ['HORA_LLEGADA_UNIDAD', 'Hora llegada'],
+    ['TERMINO_SERVICIO', 'Término servicio'],
+    ['NARRATIVA_HECHOS', 'Narrativa de los hechos'],
+    ['x', 'Longitud'],
+    ['y', 'Latitud']
+];
+const TAMANO_PAGINA_DETALLE = 50;
+let registrosDetalle = [];
+let paginaActualDetalle = 0;
+let consultaDetalleVersion = 0;
+let periodoDetalleConsultado = null;
+
+function fechaLocalISO(fecha) {
+    return [
+        fecha.getFullYear(),
+        String(fecha.getMonth() + 1).padStart(2, '0'),
+        String(fecha.getDate()).padStart(2, '0')
+    ].join('-');
+}
+
+function estadoDetalle(mensaje, tipo = 'secondary') {
+    $('estadoDetalle').className = 'alert alert-' + tipo;
+    $('estadoDetalle').textContent = mensaje;
+}
+
+function renderizarDetalle() {
+    const total = registrosDetalle.length;
+    const inicio = paginaActualDetalle * TAMANO_PAGINA_DETALLE;
+    const fin = Math.min(inicio + TAMANO_PAGINA_DETALLE, total);
+
+    $('cuerpoDetalle').innerHTML = total
+        ? registrosDetalle.slice(inicio, fin).map(registro =>
+            '<tr>' + CAMPOS_DETALLE.map(([campo]) => {
+
+                const valor = escapar(registro[campo] ?? '');
+
+                // Narrativa limitada a tres líneas
+                if (campo === 'NARRATIVA_HECHOS') {
+                    return `
+                        <td class="detalle-narrativa">
+                            <div class="narrativa-resumen">${valor}</div>
+                        </td>
+                    `;
+                }
+
+                // Descripción del tipo de servicio
+                if (campo === 'tipo_servicio') {
+                    return `<td class="detalle-descripcion">${valor}</td>`;
+                }
+
+                return `<td>${valor}</td>`;
+
+            }).join('') + '</tr>'
+        ).join('')
+        : '<tr><td colspan="' + CAMPOS_DETALLE.length +
+          '" class="text-center text-muted py-3">Sin registros para mostrar</td></tr>';
+
+    $('paginaDetalle').textContent = total
+        ? 'Mostrando ' + (inicio + 1).toLocaleString('es-MX') + '–' +
+          fin.toLocaleString('es-MX') + ' de ' + total.toLocaleString('es-MX') + ' servicios'
+        : '0 servicios';
+
+    $('anteriorDetalle').disabled = paginaActualDetalle === 0;
+    $('siguienteDetalle').disabled = fin >= total;
+    $('descargarDetalle').disabled = !periodoDetalleConsultado || total === 0;
+}
+
+function limpiarDetalle() {
+    registrosDetalle = [];
+    paginaActualDetalle = 0;
+    periodoDetalleConsultado = null;
+    renderizarDetalle();
+}
+
+function invalidarDetalle() {
+    consultaDetalleVersion++;
+    limpiarDetalle();
+    $('consultarDetalle').disabled = false;
+    estadoDetalle('Filtros modificados. Consulta nuevamente para actualizar la tabla y el CSV.');
+}
+
+async function consultarDetalle(evento) {
+    if (evento) evento.preventDefault();
+    const version = ++consultaDetalleVersion;
+    limpiarDetalle();
+    const inicio = $('fechaInicioDetalle').value;
+    const fin = $('fechaFinDetalle').value;
+    const estacion = normalizar($('estacionDetalle').value);
+    const zona = normalizar($('zonaDetalle').value);
+
+    if (!inicio || !fin || inicio > fin) {
+        $('consultarDetalle').disabled = false;
+        estadoDetalle('Selecciona un rango válido: la fecha inicial no debe ser posterior a la final.', 'warning');
+        return;
+    }
+
+    $('consultarDetalle').disabled = true;
+    estadoDetalle('Consultando servicios del periodo seleccionado...');
+
+    try {
+        const datos = await consultarTodo(
+            'servicios_mapa_publico',
+            CAMPOS_DETALLE.map(([campo]) => campo).join(','),
+            q => q.gte('FECHA', inicio)
+                .lte('FECHA', fin)
+                .order('FECHA', { ascending: true })
+                .order('OBJECTID', { ascending: true })
+        );
+        if (version !== consultaDetalleVersion) return;
+
+        registrosDetalle = datos.filter(registro =>
+            (!estacion || normalizar(registro.NO_ESTACION) === estacion) &&
+            (!zona || normalizar(registro.zona_servicio) === zona)
+        );
+        periodoDetalleConsultado = { inicio, fin, estacion, zona };
+        renderizarDetalle();
+        estadoDetalle(
+            registrosDetalle.length.toLocaleString('es-MX') + ' servicios del ' +
+            inicio + ' al ' + fin + (registrosDetalle.length ? '.' : '. No hay registros para estos filtros.'),
+            registrosDetalle.length ? 'success' : 'info'
+        );
+    } catch (error) {
+        if (version !== consultaDetalleVersion) return;
+        limpiarDetalle();
+        console.error('Error en detalle CMMR:', error);
+        estadoDetalle('No se pudo consultar el registro de servicios: ' + (error.message || error), 'danger');
+    } finally {
+        if (version === consultaDetalleVersion) $('consultarDetalle').disabled = false;
+    }
+}
+
+// CSV UTF-8 con BOM, campos entre comillas y protección ante fórmulas en Excel.
+function celdaCSV(valor, campo) {
+    let texto = String(valor ?? '');
+    const numerico = ['OBJECTID', 'prioridad_servicio', 'x', 'y'].includes(campo)
+        && texto.trim() !== '' && Number.isFinite(Number(texto));
+    if (!numerico && /^[\s\uFEFF]*[=+\-@\t\r\n]/.test(texto)) {
+        texto = "'" + texto;
+    }
+    return '"' + texto.replace(/"/g, '""') + '"';
+}
+
+function generarCSV(registros) {
+    const cabecera = CAMPOS_DETALLE.map(([campo]) => celdaCSV(campo, '')).join(',');
+    const filas = registros.map(registro =>
+        CAMPOS_DETALLE.map(([campo]) => celdaCSV(registro[campo], campo)).join(',')
+    );
+    return '\uFEFF' + [cabecera, ...filas].join('\r\n') + '\r\n';
+}
+
+function descargarDetalleCSV() {
+    if (!periodoDetalleConsultado || !registrosDetalle.length) return;
+    const { inicio, fin } = periodoDetalleConsultado;
+    const archivo = new Blob([generarCSV(registrosDetalle)], {
+        type: 'text/csv;charset=utf-8;'
+    });
+    const url = URL.createObjectURL(archivo);
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = 'CMMR_servicios_' + inicio + '_al_' + fin + '.csv';
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const hoy = new Date();
+    $('fechaInicioDetalle').value = fechaLocalISO(new Date(hoy.getFullYear(), hoy.getMonth(), 1));
+    $('fechaFinDetalle').value = fechaLocalISO(hoy);
+    $('cabeceraDetalle').innerHTML = '<tr>' + CAMPOS_DETALLE.map(([, titulo]) =>
+        '<th scope="col">' + escapar(titulo) + '</th>'
+    ).join('') + '</tr>';
+
+    $('formDetalle').addEventListener('submit', consultarDetalle);
+    ['fechaInicioDetalle', 'fechaFinDetalle', 'estacionDetalle', 'zonaDetalle'].forEach(id =>
+        $(id).addEventListener('change', invalidarDetalle)
+    );
+    $('descargarDetalle').addEventListener('click', descargarDetalleCSV);
+    $('anteriorDetalle').addEventListener('click', () => {
+        if (paginaActualDetalle > 0) {
+            paginaActualDetalle--;
+            renderizarDetalle();
+        }
+    });
+    $('siguienteDetalle').addEventListener('click', () => {
+        if ((paginaActualDetalle + 1) * TAMANO_PAGINA_DETALLE < registrosDetalle.length) {
+            paginaActualDetalle++;
+            renderizarDetalle();
+        }
+    });
+    limpiarDetalle();
+    consultarDetalle();
+});

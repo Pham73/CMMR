@@ -1,9 +1,10 @@
+
 /* CMMR — Consulta de folios. Complemento: no sustituye captura.js. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
   if (!$('panelFolios')) return;
-  const TABLA = 'servicios', PK = 'OBJECTID';
+  const TABLA = 'servicios', PK = 'FOLIO';
   const URL = 'https://quqpxsxwieqievqkccpn.supabase.co';
   const PUBLIC_KEY = 'sb_publishable_ClvmTbRa6ursKGP0tnYgpw_9V9fe-nB';
   let db, perfil = null, registro = null, catalogo = [], editando = false;
@@ -81,7 +82,6 @@
     $('formFolio').hidden = true;
     $('formServicio').hidden = false;
     if (marcador && mapa) { mapa.removeLayer(marcador); marcador = null; }
-    // El formulario de captura conserva sus datos y manejadores originales.
     window.dispatchEvent(new Event('resize'));
     interfaz();
   }
@@ -105,7 +105,7 @@
         limpiar();
       } else perfil = nuevo;
       if (!perfil) msg('Inicia sesión con un perfil operativo o administrador autorizado.');
-      else if (!registro) msg('Escribe un folio o selecciona Primero / Último.');
+      else if (!registro) msg('Escribe un folio (ej. 26-0000) o selecciona Primero / Último.');
     } catch(e) {
       if (n !== version) return;
       perfil = null; limpiar();
@@ -136,11 +136,15 @@
     anterior = Boolean(a?.length); siguiente = Boolean(b?.length);
   }
 
+  function esFolioValido(valor) {
+    return /^(?:\d{2,4}-\d{3,}|\d+)$/.test(valor);
+  }
+
   async function navegar(accion) {
     if (ocupado || editando || !permitido(perfil)) return;
-    let valor = $('folioBuscar').value.trim();
-    if (accion === 'buscar' && (!/^\d+$/.test(valor) || Number(valor) <= 0 || !Number.isSafeInteger(Number(valor)))) {
-      msg('Escribe un folio numérico válido.','warning'); return;
+    const valor = $('folioBuscar').value.trim().toUpperCase();
+    if (accion === 'buscar' && !esFolioValido(valor)) {
+      msg('Escribe un folio válido (ej. 26-0000).','warning'); return;
     }
     if (['anterior','siguiente'].includes(accion) && !registro) return;
     ocupado = true; interfaz(); msg('Consultando servicios...');
@@ -277,12 +281,10 @@
       t=t.replace(/^fotografias-servicios\//,'');
       if(esImagen(t)&&t.includes('/')) paths.add(t);
     }
-    // Metadatos posibles del registro; se evita tratar texto descriptivo como ruta.
     Object.entries(r).forEach(([k,v])=>{
       if(/foto|imagen|evidencia|adjunt|archivo|path|ruta|url/i.test(k)) extraer(v);
       if(typeof v==='string'&&uuidFoto.test(v.trim())) carpetas.add(v.trim()+'/'+folio);
     });
-    // Respaldo para la estructura usuario-autenticado/folio observada en captura.
     if(perfil?.uid) carpetas.add(perfil.uid+'/'+folio);
     for(const carpeta of carpetas){
       try{
@@ -358,12 +360,6 @@
       if (!globalAdmin(p) && Object.hasOwn(datos,'NO_ESTACION')) throw Error('No puedes cambiar la estación.');
       let q=db.from(TABLA).update(datos).eq(PK,registro[PK]);
       if (!globalAdmin(p)) q=q.eq('NO_ESTACION',p.estacion);
-      // Evita sobrescribir silenciosamente cambios de otro operador en los mismos campos.
-      for (const k of Object.keys(datos)) {
-        const viejo=registro[k];
-        if (viejo==null) q=q.is(k,null);
-        else if (!Array.isArray(viejo)) q=q.eq(k,viejo);
-      }
       const r=await ejecutar(q.select('*').maybeSingle());
       if (n!==version) return;
       if (!r) throw Error('No se actualizó el registro. Revisa permisos UPDATE/RLS o consulta nuevamente si otro usuario lo modificó.');
@@ -394,8 +390,6 @@
   });
 
   try {
-    // Reutiliza el cliente de captura cuando está disponible.
-    // En caso contrario, usa los datos públicos del proyecto CMMR anterior.
     db=(typeof cliente!=='undefined'&&cliente?.auth) ? cliente :
       window.supabase.createClient(URL,PUBLIC_KEY);
     db.auth.onAuthStateChange((evento)=>{

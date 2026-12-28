@@ -755,6 +755,25 @@ h2.h5 {
     background: #fee2e2;
 }
 
+.detalle-narrativa {
+    width: 300px !important;
+    min-width: 300px !important;
+    max-width: 300px !important;
+    vertical-align: top;
+    white-space: normal !important;
+}
+
+.narrativa-resumen {
+    width: 100%;
+    max-width: 300px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
 
 /* ==========================================
    FIN STYLE.CSS
