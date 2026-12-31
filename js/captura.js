@@ -1124,7 +1124,7 @@ $('formServicio').addEventListener('submit', async e => {
             const { data, error } = await cliente
                 .from(TABLA)
                 .insert(registro)
-                .select('OBJECTID')
+                .select('OBJECTID,FOLIO')
                 .single();
 
             if (error) {
@@ -1178,7 +1178,7 @@ $('formServicio').addEventListener('submit', async e => {
             'success'
         );
 
-        mostrarAvisoGuardado(servicio.OBJECTID);
+        mostrarAvisoGuardado(servicio.FOLIO);
 
         // LIMPIAR FORMULARIO
         servicioPendiente = null;
